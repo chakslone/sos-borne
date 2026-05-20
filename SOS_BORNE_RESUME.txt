@@ -1,0 +1,75 @@
+═══════════════════════════════════════════════════
+        PROJET SOS BORNE — RÉSUMÉ DE SESSION
+        Date : 20 mai 2026
+═══════════════════════════════════════════════════
+
+────────────────────────────────────────
+ FICHIER PRINCIPAL
+────────────────────────────────────────
+Chemin : /Users/chakil/Desktop/claude.md/index-mix.html
+Type   : Fichier HTML autonome (s'ouvre directement dans le navigateur, double-clic)
+Stack  : React 18 + Babel (CDN), CSS inline, tout en un seul fichier
+
+────────────────────────────────────────
+ LOGO
+────────────────────────────────────────
+Fichier source : /Users/chakil/Desktop/IMG_2297.png
+Intégration    : Converti en base64 et embarqué directement dans le HTML
+Taille actuelle : 150px de hauteur
+Emplacements   : - Navigation (haut de page, fond clair)
+                 - Footer (bas de page, filtre blanc pour fond sombre)
+
+────────────────────────────────────────
+ CE QUI EST FAIT
+────────────────────────────────────────
+✓ Page complète avec toutes les sections :
+  - Navigation (sticky, logo, liens, bouton SOS urgence)
+  - Hero (texte + carte France zone d'intervention)
+  - Logos partenaires
+  - Étapes (comment ça marche)
+  - Services (onglets interactifs : 5 services)
+  - Audiences (B2C / B2B / PRO)
+  - Stats (chiffres clés)
+  - Tarifs (3 plans + toggle mensuel/annuel)
+  - Témoignages
+  - FAQ (accordéon)
+  - Contact (formulaire + 4 cartes contact)
+  - Footer (5 colonnes)
+  - Widget chat (Léa bot)
+  - Bouton WhatsApp flottant
+
+✓ Logo SOS BORNE réel intégré (nav + footer)
+✓ Design system complet (couleurs navy/vert/amber, typographie)
+✓ 26 départements couverts définis (IDF + régions voisines)
+
+────────────────────────────────────────
+ CE QUI RESTE À AMÉLIORER
+────────────────────────────────────────
+1. CARTE FRANCE — Les départements colorés n'apparaissent pas
+   (problème technique Leaflet + protocole file://)
+   → Solution à trouver lors de la prochaine session
+
+2. NAVIGATION — Alignement logo/liens à peaufiner
+   (logo 150px, nav height 100px, encore perfectible)
+
+3. Autres ajustements visuels à définir ensemble
+
+────────────────────────────────────────
+ COMMENT REPRENDRE AVEC CLAUDE
+────────────────────────────────────────
+1. Ouvre Claude Code
+2. Dis simplement : "reprends le projet SOS BORNE"
+3. Claude relira ses notes et reprendra exactement où on s'est arrêté
+
+────────────────────────────────────────
+ ZONE D'INTERVENTION (26 DÉPARTEMENTS)
+────────────────────────────────────────
+Île-de-France (8)       : 75, 77, 78, 91, 92, 93, 94, 95
+Hauts-de-France (4)     : 02, 59, 60, 80
+Normandie (4)           : 14, 27, 61, 76
+Centre-Val de Loire (3) : 28, 41, 45
+Grand Est (2)           : 10, 51
+Bourgogne-FC (3)        : 21, 58, 89
+Pays de la Loire (2)    : 53, 72
+
+═══════════════════════════════════════════════════
