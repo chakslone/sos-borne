@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — SOS BORNE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F2A44;
+  --navy-90: #16345070;
+  --navy-deep: #081827;
+  --amber: #F5A623;
+  --amber-soft: #FFC65A;
+  --blue: #5B9DB5;
+  --blue-mist: #DCE9EE;
+  --green: #146C4E;
+  --green-soft: #2C8C6A;
+  --green-pale: #E5F1EC;
+  --white: #FFFFFF;
+  --paper: #FAFAF7;
+  --gray-50: #F5F7FA;
+  --gray-100: #ECEFF3;
+  --gray-200: #D9DEE6;
+  --gray-300: #B6BFCC;
+  --gray-500: #6B7787;
+  --gray-700: #3A4554;
+  --ink: #0F2A44;
+  --shadow-sm: 0 1px 2px rgba(15,42,68,.06),0 2px 8px rgba(15,42,68,.04);
+  --shadow-md: 0 6px 24px rgba(15,42,68,.08);
+  --shadow-lg: 0 24px 60px rgba(15,42,68,.14);
+  --shadow-amber: 0 12px 28px rgba(245,166,35,.28);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+a{color:inherit;text-decoration:none;}
+img{display:block;max-width:100%;}
+h1,h2,h3,h4{font-family:'Montserrat','Inter',sans-serif;font-weight:700;letter-spacing:-0.02em;margin:0;color:var(--navy);text-wrap:balance;}
+
+/* LAYOUT */
+.shell{width:100%;max-width:1280px;margin:0 auto;padding:0 32px;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(180%) blur(14px);background:rgba(250,250,247,.92);border-bottom:1px solid var(--gray-100);transition:background .25s,border-color .25s;}
+.nav.scrolled{background:rgba(250,250,247,.94);border-bottom-color:var(--gray-100);}
+.nav-row{display:flex;align-items:center;gap:24px;height:180px;}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Montserrat';font-weight:800;letter-spacing:-0.02em;font-size:18px;color:var(--navy);flex-shrink:0;}
+.nav-logo .mark{width:34px;height:34px;border-radius:10px;background:var(--navy);display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--green);}
+.nav-logo small{color:var(--green);font-weight:800;}
+.nav-links{display:flex;gap:4px;margin-left:24px;align-items:center;}
+.nav-links a{padding:10px 16px;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--gray-700);transition:background .15s,color .15s;}
+.nav-links a:hover{background:var(--gray-100);color:var(--navy);}
+.nav-cta{margin-left:auto;display:flex;align-items:center;gap:14px;}
+.nav-phone{font-size:14px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;}
+.nav-phone .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);position:relative;}
+.nav-phone .pulse::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);opacity:.4;animation:ringpulse 1.6s ease-out infinite;}
+@keyframes ringpulse{0%{transform:scale(.8);opacity:.6}100%{transform:scale(1.6);opacity:0}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;transition:transform .12s ease,box-shadow .2s ease,background .15s,color .15s;white-space:nowrap;}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--amber);color:var(--navy);box-shadow:var(--shadow-amber);}
+.btn-primary:hover{background:var(--amber-soft);}
+.btn-navy{background:var(--navy);color:white;}
+.btn-navy:hover{background:var(--navy-deep);}
+.btn-outline{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);}
+.btn-outline:hover{background:var(--navy);color:white;}
+.btn-ghost{color:var(--navy);}
+.btn-ghost:hover{background:var(--gray-100);}
+.btn-sm{height:36px;padding:0 14px;font-size:13px;border-radius:8px;}
+.btn-lg{height:52px;padding:0 26px;font-size:16px;border-radius:12px;}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;padding:56px 0 96px;}
+.hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--green-pale);color:var(--green);font-size:13px;font-weight:600;letter-spacing:.01em;}
+.eyebrow .dot{width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 0 3px rgba(20,108,78,.18);}
+.hero h1{font-size:clamp(40px,5.6vw,76px);line-height:1.02;margin:20px 0 24px;}
+.hero h1 em{font-style:normal;color:var(--green);position:relative;display:inline-block;}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;background:var(--amber);opacity:.35;z-index:-1;border-radius:2px;transform:skewX(-6deg);}
+.hero p.lede{font-size:18px;line-height:1.5;color:var(--gray-700);max-width:540px;}
+.hero-actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;}
+.hero-trust{display:flex;gap:28px;margin-top:36px;flex-wrap:wrap;}
+.trust-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gray-700);}
+.trust-item svg{color:var(--green);flex-shrink:0;}
+
+/* HERO CARD */
+.hero-card{position:relative;background:var(--navy);color:white;border-radius:24px;padding:28px;box-shadow:var(--shadow-lg);overflow:hidden;}
+.hero-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,rgba(20,108,78,.45),transparent 50%),radial-gradient(circle at 0% 100%,rgba(91,157,181,.3),transparent 55%);pointer-events:none;}
+.hc-head{display:flex;align-items:center;gap:12px;position:relative;}
+.hc-status{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;font-weight:600;}
+.hc-status .dot{width:6px;height:6px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25);}
+.hc-title{font-size:13px;opacity:.7;}
+.hc-time{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;opacity:.7;}
+.hc-france{position:relative;height:280px;border-radius:14px;margin-top:16px;background:radial-gradient(circle at 60% 30%,rgba(91,157,181,.18),transparent 60%),var(--navy-deep);overflow:hidden;border:1px solid rgba(255,255,255,.08);}
+.hc-france svg{display:block;width:100%;height:100%;}
+.hc-regions{display:flex;flex-wrap:wrap;gap:6px;padding:14px;margin-top:14px;background:rgba(255,255,255,.04);border-radius:12px;}
+.hc-region-tag{font-size:11px;font-weight:500;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.08);}
+.hc-region-tag.primary{background:rgba(245,166,35,.15);color:var(--amber);border-color:rgba(245,166,35,.35);font-weight:600;}
+.hc-region-tag .hc-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(245,166,35,.25);}
+.hc-foot{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end;margin-top:16px;}
+.hc-eta-label{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;}
+.hc-eta{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:600;line-height:1;margin-top:4px;color:var(--amber);letter-spacing:-.02em;}
+.hc-eta small{font-size:14px;color:white;opacity:.7;margin-left:4px;}
+.hc-action{background:var(--amber);color:var(--navy);font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;cursor:pointer;}
+.hero-stat{position:absolute;left:-28px;bottom:36px;background:white;border-radius:14px;padding:14px 18px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:12px;}
+.hero-stat .num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--navy);}
+.hero-stat .lbl{font-size:12px;color:var(--gray-500);}
+.hero-stat .ic{width:36px;height:36px;border-radius:10px;background:var(--green-pale);color:var(--green);display:grid;place-items:center;}
+
+/* LOGOS */
+.logos{border-top:1px solid var(--gray-100);border-bottom:1px solid var(--gray-100);padding:28px 0;background:white;}
+.logos-row{display:flex;align-items:center;gap:48px;flex-wrap:wrap;justify-content:space-between;}
+.logos-label{font-size:12px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;}
+.logo-pill{font-family:'Montserrat';font-weight:700;color:var(--gray-500);font-size:18px;letter-spacing:-.01em;opacity:.7;transition:opacity .2s,color .2s;}
+.logo-pill:hover{opacity:1;color:var(--navy);}
+
+/* SECTIONS */
+.section{padding:96px 0;}
+.section.alt{background:white;}
+.section.dark{background:var(--navy);color:rgba(255,255,255,.86);}
+.section.dark h2,.section.dark h3{color:white;}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:48px;flex-wrap:wrap;}
+.section-head .left{max-width:640px;}
+.section-head h2{font-size:clamp(32px,3.4vw,48px);line-height:1.05;margin-top:12px;}
+.section-head p{color:var(--gray-700);font-size:17px;line-height:1.55;margin:16px 0 0;}
+.section.dark .section-head p{color:rgba(255,255,255,.7);}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.step{position:relative;padding:28px;background:var(--paper);border-radius:16px;border:1px solid var(--gray-100);transition:transform .2s,border-color .2s;}
+.step:hover{transform:translateY(-2px);border-color:var(--gray-200);}
+.step .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);font-weight:700;letter-spacing:.1em;}
+.step h3{font-size:18px;margin:12px 0 8px;}
+.step p{font-size:14px;line-height:1.5;color:var(--gray-700);margin:0;}
+.step .ic{width:44px;height:44px;border-radius:12px;background:white;color:var(--navy);display:grid;place-items:center;margin-bottom:18px;box-shadow:var(--shadow-sm);}
+.step.live{background:var(--navy);color:white;border-color:var(--navy);}
+.step.live h3{color:white;}
+.step.live p{color:rgba(255,255,255,.7);}
+.step.live .num{color:var(--amber);}
+.step.live .ic{background:var(--amber);color:var(--navy);}
+
+/* SERVICES TABS */
+.tabs-wrap{background:white;border-radius:24px;padding:8px;box-shadow:var(--shadow-sm);border:1px solid var(--gray-100);}
+.tabs{display:flex;gap:4px;overflow-x:auto;}
+.tab{flex-shrink:0;padding:12px 18px;border-radius:16px;font-size:14px;font-weight:600;color:var(--gray-700);display:flex;align-items:center;gap:10px;transition:background .15s,color .15s;cursor:pointer;}
+.tab:hover{background:var(--gray-50);color:var(--navy);}
+.tab.active{background:var(--navy);color:white;}
+.tab .pill{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--gray-100);color:var(--gray-700);}
+.tab.active .pill{background:rgba(255,255,255,.15);color:white;}
+.tab-panel{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;margin-top:40px;}
+.tab-panel .copy h3{font-size:28px;line-height:1.15;margin-bottom:16px;}
+.tab-panel .copy p{font-size:16px;line-height:1.55;color:var(--gray-700);}
+.feature-list{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:12px;}
+.feature-list li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--gray-700);}
+.feature-list .check{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--green-pale);color:var(--green);display:grid;place-items:center;}
+.tab-visual{position:relative;aspect-ratio:4/3.4;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);border-radius:24px;overflow:hidden;display:grid;place-items:center;box-shadow:var(--shadow-md);}
+.tab-visual::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(20,108,78,.35),transparent 50%),radial-gradient(circle at 20% 80%,rgba(245,166,35,.15),transparent 45%);}
+
+/* AUDIENCES */
+.audiences{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.aud{position:relative;padding:28px;border-radius:18px;background:white;border:1px solid var(--gray-100);display:flex;flex-direction:column;gap:10px;transition:transform .2s,border-color .2s,background .2s;min-height:220px;}
+.aud:hover{transform:translateY(-3px);border-color:var(--green);}
+.aud .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--blue-mist);color:var(--navy);}
+.aud h3{font-size:18px;margin-top:4px;}
+.aud p{font-size:14px;color:var(--gray-700);line-height:1.55;margin:0;flex:1;}
+.aud .more{font-size:13px;font-weight:600;color:var(--green);display:inline-flex;align-items:center;gap:6px;}
+.aud .tag{position:absolute;top:20px;right:20px;font-size:11px;font-weight:700;color:var(--gray-500);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;}
+
+/* PRICING */
+.price-toggle{display:inline-flex;padding:4px;border-radius:999px;background:var(--gray-100);margin-bottom:32px;}
+.price-toggle button{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--gray-700);transition:background .15s,color .15s;}
+.price-toggle button.active{background:white;color:var(--navy);box-shadow:var(--shadow-sm);}
+.price-toggle .save{display:inline-block;margin-left:6px;padding:2px 8px;font-size:11px;border-radius:999px;background:var(--amber);color:var(--navy);}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.plan{background:white;border-radius:20px;padding:32px;border:1px solid var(--gray-100);display:flex;flex-direction:column;gap:8px;position:relative;}
+.plan h3{font-size:20px;}
+.plan .blurb{font-size:14px;color:var(--gray-700);line-height:1.5;min-height:42px;}
+.plan .price{display:flex;align-items:baseline;gap:4px;margin:16px 0 4px;}
+.plan .price .amount{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:600;color:var(--navy);letter-spacing:-.03em;line-height:1;}
+.plan .price .per{font-size:14px;color:var(--gray-500);}
+.plan .strike{font-size:12px;color:var(--gray-500);text-decoration:line-through;min-height:16px;}
+.plan ul{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:12px;}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--gray-700);}
+.plan li svg{color:var(--green);flex-shrink:0;margin-top:1px;}
+.plan .btn{width:100%;}
+.plan.featured{background:var(--navy);color:white;border-color:var(--navy);overflow:hidden;}
+.plan.featured::before{content:"";position:absolute;inset:-50% -10% auto auto;width:320px;height:320px;background:radial-gradient(circle,rgba(245,166,35,.18),transparent 70%);}
+.plan.featured h3,.plan.featured .price .amount{color:white;}
+.plan.featured .blurb,.plan.featured .price .per,.plan.featured li{color:rgba(255,255,255,.78);}
+.plan.featured li svg{color:var(--amber);}
+.plan.featured .strike{color:rgba(255,255,255,.45);}
+.plan .badge{position:absolute;top:24px;right:24px;background:var(--amber);color:var(--navy);font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.04em;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:56px 0;}
+.stat .num{font-family:'JetBrains Mono',monospace;font-size:56px;font-weight:500;line-height:1;color:var(--amber);letter-spacing:-.04em;}
+.stat .lbl{font-size:14px;color:rgba(255,255,255,.7);margin-top:8px;}
+
+/* TESTIMONIALS */
+.testimonials{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;}
+.tcard{padding:28px;border-radius:18px;background:white;border:1px solid var(--gray-100);display:flex;flex-direction:column;gap:16px;}
+.tcard.feat{background:var(--green-pale);border-color:var(--green-pale);}
+.tcard blockquote{font-family:'Montserrat';font-size:18px;line-height:1.4;color:var(--navy);margin:0;font-weight:500;letter-spacing:-.01em;}
+.tcard.feat blockquote{font-size:22px;}
+.tcard .who{display:flex;align-items:center;gap:12px;margin-top:auto;}
+.tcard .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green));color:white;display:grid;place-items:center;font-weight:700;font-size:14px;}
+.tcard .name{font-size:14px;font-weight:600;color:var(--navy);}
+.tcard .role{font-size:12px;color:var(--gray-500);}
+.stars-row{color:var(--amber);font-size:14px;letter-spacing:2px;}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:64px;}
+.faq-list{display:flex;flex-direction:column;gap:8px;}
+.faq-item{border-bottom:1px solid var(--gray-100);padding:8px 0;}
+.faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 0;font-weight:600;font-size:16px;color:var(--navy);text-align:left;cursor:pointer;}
+.faq-q .pl{width:26px;height:26px;border-radius:50%;background:var(--gray-50);display:grid;place-items:center;color:var(--navy);transition:transform .2s,background .15s;flex-shrink:0;margin-left:12px;}
+.faq-item.open .pl{transform:rotate(45deg);background:var(--amber);}
+.faq-a{font-size:15px;line-height:1.6;color:var(--gray-700);max-height:0;overflow:hidden;transition:max-height .3s ease,padding .2s;padding:0;}
+.faq-item.open .faq-a{max-height:300px;padding-bottom:18px;}
+
+/* CTA */
+.cta-block{background:var(--navy);color:white;border-radius:24px;padding:64px;display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center;position:relative;overflow:hidden;}
+.cta-block::before{content:"";position:absolute;right:-8%;top:-50%;width:520px;height:520px;background:radial-gradient(circle,rgba(245,166,35,.25),transparent 60%);}
+.cta-block::after{content:"";position:absolute;left:-8%;bottom:-60%;width:480px;height:480px;background:radial-gradient(circle,rgba(20,108,78,.4),transparent 60%);}
+.cta-block h2{color:white;font-size:clamp(28px,3.2vw,44px);line-height:1.1;}
+.cta-block p{color:rgba(255,255,255,.78);font-size:17px;line-height:1.5;margin:16px 0 28px;}
+.cta-form{position:relative;background:white;border-radius:16px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-md);}
+.cta-form input{flex:1;border:none;outline:none;font-size:15px;padding:12px 0;color:var(--navy);background:transparent;min-width:0;}
+.cta-form input::placeholder{color:var(--gray-300);}
+.cta-form .btn{height:44px;}
+
+/* CONTACT */
+.contact-wrap{display:grid;grid-template-columns:1.1fr 0.9fr;gap:32px;align-items:start;}
+.contact-form{background:white;border:1px solid var(--gray-100);border-radius:20px;padding:36px;box-shadow:var(--shadow-sm);}
+.contact-form h3{font-size:22px;margin-bottom:6px;}
+.contact-form .form-sub{font-size:13px;color:var(--gray-500);margin-bottom:24px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.field label{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500);}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--gray-200);border-radius:10px;background:var(--gray-50);font-family:inherit;font-size:14.5px;color:var(--ink);transition:border-color .15s,background .15s;}
+.field textarea{resize:vertical;min-height:110px;font-family:inherit;}
+.field select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7787' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--navy);background:white;}
+.field.error input,.field.error select,.field.error textarea{border-color:#E63946;}
+.field .err{font-size:12px;color:#E63946;}
+.form-submit{display:flex;gap:8px;margin-top:16px;}
+.form-submit .btn{padding:0 22px;height:48px;}
+.form-submit .btn-primary{flex:1;justify-content:center;}
+.form-success-state{text-align:center;padding:40px 20px;}
+.form-success-state .success-icon{width:72px;height:72px;border-radius:50%;background:var(--green-pale);color:var(--green);margin:0 auto 20px;display:grid;place-items:center;}
+.form-success-state h3{font-size:22px;margin-bottom:8px;}
+.form-success-state p{color:var(--gray-700);margin-bottom:24px;font-size:15px;line-height:1.5;}
+.contact-aside{display:flex;flex-direction:column;gap:12px;}
+.contact-card{background:white;border:1px solid var(--gray-100);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;transition:border-color .15s,transform .15s;}
+.contact-card:hover{border-color:var(--navy);transform:translateY(-1px);}
+.contact-card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;color:white;}
+.contact-card.phone .ic{background:var(--navy);}
+.contact-card.mail .ic{background:var(--blue);}
+.contact-card.wa .ic{background:#25D366;}
+.contact-card.urg .ic{background:#E63946;}
+.contact-card .lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.10em;text-transform:uppercase;color:var(--gray-500);margin-bottom:2px;}
+.contact-card .val{font-family:'Montserrat',sans-serif;font-weight:700;font-size:17px;color:var(--navy);letter-spacing:-.01em;}
+.contact-card .sub{font-size:12px;color:var(--gray-500);margin-top:2px;}
+
+/* FOOTER */
+.foot{background:var(--navy-deep);color:rgba(255,255,255,.6);padding:64px 0 32px;}
+.foot a{color:rgba(255,255,255,.6);transition:color .15s;}
+.foot a:hover{color:var(--amber);}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);}
+.foot h4{color:white;font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-family:'Inter';font-weight:600;margin-bottom:18px;}
+.foot ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:14px;}
+.foot .brand{display:flex;flex-direction:column;gap:16px;}
+.foot .brand-logo{display:flex;align-items:center;gap:10px;color:white;font-family:'Montserrat';font-weight:800;font-size:18px;letter-spacing:-.02em;}
+.foot .brand p{font-size:14px;line-height:1.6;max-width:280px;}
+.foot .legal{display:flex;align-items:center;justify-content:space-between;padding-top:28px;font-size:13px;flex-wrap:wrap;gap:16px;}
+.foot .socials{display:flex;gap:8px;}
+.foot .socials a{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.05);display:grid;place-items:center;color:rgba(255,255,255,.7);}
+.foot .socials a:hover{background:var(--amber);color:var(--navy);}
+
+/* GUIDED QUESTIONS */
+.guided-block{margin-top:18px;padding:18px 20px;background:var(--gray-50);border-radius:12px;border:1px solid var(--gray-100);}
+.guided-block .guided-title{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.guided-block .guided-title svg{color:var(--amber);}
+.guided-q{margin-bottom:14px;}
+.guided-q:last-child{margin-bottom:0;}
+.guided-q .ql{font-size:12.5px;font-weight:600;color:var(--gray-700);margin-bottom:7px;}
+.pill-row{display:flex;flex-wrap:wrap;gap:7px;}
+.pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:500;border:1.5px solid var(--gray-200);background:white;color:var(--gray-700);cursor:pointer;transition:all .15s;}
+.pill:hover{border-color:var(--navy);color:var(--navy);}
+.pill.active{background:var(--navy);border-color:var(--navy);color:white;}
+.guided-input{width:100%;padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:13.5px;color:var(--navy);background:white;outline:none;transition:border-color .15s;}
+.guided-input:focus{border-color:var(--navy);}
+.guided-sep{height:1px;background:var(--gray-100);margin:16px 0;}
+
+/* CHAT */
+.chat-fab{position:fixed;right:24px;bottom:24px;z-index:60;width:56px;height:56px;border-radius:50%;background:var(--amber);color:var(--navy);display:grid;place-items:center;box-shadow:var(--shadow-amber);transition:transform .2s;cursor:pointer;}
+.chat-fab:hover{transform:scale(1.06);}
+.chat-fab .badge{position:absolute;top:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:var(--green);color:white;font-size:10px;font-weight:700;display:grid;place-items:center;border:2px solid var(--paper);}
+.chat-panel{position:fixed;right:24px;bottom:96px;z-index:60;width:360px;max-width:calc(100vw - 32px);background:white;border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column;transform-origin:bottom right;animation:chatIn .25s cubic-bezier(.2,.7,.3,1);}
+@keyframes chatIn{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.chat-head{background:var(--navy);color:white;padding:18px;display:flex;align-items:center;gap:12px;}
+.chat-head .av{width:40px;height:40px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-weight:700;}
+.chat-head h4{color:white;font-size:15px;margin:0;}
+.chat-head p{font-size:12px;color:rgba(255,255,255,.7);margin:2px 0 0;display:flex;align-items:center;gap:6px;}
+.chat-head p::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ADE80;}
+.chat-head .x{margin-left:auto;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:white;cursor:pointer;}
+.chat-head .x:hover{background:rgba(255,255,255,.1);}
+.chat-body{padding:18px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:var(--gray-50);}
+.chat-msg{padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.4;max-width:84%;}
+.chat-msg.bot{background:white;color:var(--navy);align-self:flex-start;border-bottom-left-radius:4px;box-shadow:var(--shadow-sm);}
+.chat-msg.me{background:var(--navy);color:white;align-self:flex-end;border-bottom-right-radius:4px;}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px;background:var(--gray-50);}
+.chat-sug{padding:8px 12px;border-radius:999px;background:white;border:1px solid var(--gray-100);font-size:12px;font-weight:500;color:var(--navy);cursor:pointer;}
+.chat-sug:hover{border-color:var(--amber);background:var(--amber);}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--gray-100);align-items:center;background:white;}
+.chat-input input{flex:1;border:none;outline:none;padding:10px 12px;background:var(--gray-50);border-radius:10px;font-size:14px;color:var(--navy);min-width:0;font-family:inherit;}
+.chat-send{width:38px;height:38px;border-radius:10px;background:var(--amber);color:var(--navy);display:grid;place-items:center;cursor:pointer;}
+
+/* WhatsApp FAB */
+.wa-fab{position:fixed;left:24px;bottom:24px;z-index:60;width:56px;height:56px;border-radius:50%;background:#25D366;color:white;display:grid;place-items:center;box-shadow:0 12px 28px rgba(37,211,102,.4);transition:transform .2s;}
+.wa-fab:hover{transform:scale(1.06);}
+
+/* RESPONSIVE */
+/* LEAFLET MAP */
+.leaflet-container { background: var(--navy-deep) !important; border-radius: 14px; }
+.leaflet-control-attribution { background: rgba(15,26,40,.7) !important; color: rgba(255,255,255,.35) !important; font-size: 9px !important; padding: 2px 6px !important; border-radius: 4px !important; }
+.leaflet-control-attribution a { color: rgba(255,255,255,.35) !important; }
+.dept-tip {
+  background: var(--navy) !important;
+  color: white !important;
+  border: 1px solid rgba(245,166,35,.5) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4) !important;
+  white-space: nowrap !important;
+}
+.dept-tip::before { display: none !important; }
+.leaflet-attribution-flag { display: none !important; }
+.map-loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 12px; color: rgba(255,255,255,.4);
+  font-family: 'JetBrains Mono', monospace; letter-spacing: .06em;
+  background: var(--navy-deep); border-radius: 14px; z-index: 1;
+}
+
+@media (max-width:980px){
+  .hero-grid,.tab-panel,.faq-grid,.cta-block{grid-template-columns:1fr;}
+  .steps,.audiences,.plans{grid-template-columns:1fr;}
+  .testimonials{grid-template-columns:1fr;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .foot-grid{grid-template-columns:repeat(2,1fr);}
+  .nav-links{display:none;}
+  .section{padding:64px 0;}
+  .hero{padding:32px 0 64px;}
+  .cta-block{padding:36px;}
+  .contact-wrap{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .contact-form{padding:24px;}
+  .shell{padding:0 20px;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<script type="text/babel">
+
+/* ═══════════════════════════════════════════
+   ICONS
+═══════════════════════════════════════════ */
+const Icon = ({ name, size = 20, stroke = 2 }) => {
+  const p = { width:size, height:size, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:stroke, strokeLinecap:"round", strokeLinejoin:"round" };
+  switch(name) {
+    case 'bolt': return <svg {...p}><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>;
+    case 'check': return <svg {...p}><path d="M5 12l5 5L20 7"/></svg>;
+    case 'arrow-right': return <svg {...p}><path d="M5 12h14M13 5l7 7-7 7"/></svg>;
+    case 'phone': return <svg {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>;
+    case 'shield': return <svg {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>;
+    case 'clock': return <svg {...p}><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>;
+    case 'tool': return <svg {...p}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>;
+    case 'home': return <svg {...p}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>;
+    case 'building': return <svg {...p}><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>;
+    case 'users': return <svg {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+    case 'briefcase': return <svg {...p}><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>;
+    case 'landmark': return <svg {...p}><path d="M3 22h18M5 22V11M19 22V11M2 11l10-7 10 7M9 22v-8M15 22v-8"/></svg>;
+    case 'map-pin': return <svg {...p}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>;
+    case 'message': return <svg {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+    case 'send': return <svg {...p}><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>;
+    case 'plus': return <svg {...p}><path d="M12 5v14M5 12h14"/></svg>;
+    case 'x': return <svg {...p}><path d="M18 6L6 18M6 6l12 12"/></svg>;
+    case 'instagram': return <svg {...p}><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/></svg>;
+    case 'linkedin': return <svg {...p}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>;
+    case 'facebook': return <svg {...p}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>;
+    case 'youtube': return <svg {...p}><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><path d="M9.75 15.02L15.5 12 9.75 9z"/></svg>;
+    default: return null;
+  }
+};
+
+/* ═══════════════════════════════════════════
+   NAVIGATION (B)
+═══════════════════════════════════════════ */
+const Nav = () => {
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', fn);
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
+  return (
+    <nav className={"nav" + (scrolled ? ' scrolled' : '')}>
+      <div className="shell nav-row">
+        <a className="nav-logo" href="#" style={{display:'flex',alignItems:'center'}}>
+          <img src="logo.png" alt="SOS BORNE" style={{height:160,width:'auto',display:'block',objectFit:'contain'}}/>
+        </a>
+        <div className="nav-links">
+          <a href="#services">Services</a>
+          <a href="#audiences">Pour qui</a>
+          <a href="#tarifs">Tarifs</a>
+          <a href="#processus">Comment ça marche</a>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div className="nav-cta">
+          <a href="tel:0805038038" className="nav-phone">
+            <span className="pulse"></span>
+            0 805 038 038
+          </a>
+          <a className="btn btn-primary btn-sm" href="#tarifs">S'abonner</a>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+/* ═══════════════════════════════════════════
+   HERO (Mix : texte B + vraie carte Leaflet)
+═══════════════════════════════════════════ */
+
+/* Départements à moins de ~3h de Paris par la route (26 dpts) */
+
+const GUIDED = {
+  depannage: {
+    title: 'Détails de la panne',
+    questions: [
+      { key:'marque',   label:'Marque / modèle de la borne', type:'text',  placeholder:'ex : Wallbox Pulsar Plus, Schneider EVlink…' },
+      { key:'erreur',   label:'Code erreur ou message affiché', type:'text', placeholder:'ex : ERR_03, clignotement rouge…' },
+      { key:'hors_tension', label:'La borne est-elle hors tension ?', type:'pills', options:['Oui, complètement','Partiellement (1 prise)','Non, elle s\'allume'] },
+      { key:'nb_bornes', label:'Nombre de bornes touchées', type:'pills', options:['1','2 – 5','Plus de 5'] },
+    ]
+  },
+  installation: {
+    title: 'Votre projet d\'installation',
+    questions: [
+      { key:'site',     label:'Type de site', type:'pills', options:['Maison individuelle','Copropriété','Entreprise / bureau','Parking public'] },
+      { key:'quantite', label:'Nombre de bornes souhaitées', type:'pills', options:['1','2 – 4','5 – 10','Plus de 10'] },
+      { key:'tableau',  label:'Accès au tableau électrique', type:'pills', options:['Oui','Non','Je ne sais pas'] },
+      { key:'vehicule', label:'Marque du véhicule électrique', type:'text', placeholder:'ex : Tesla Model 3, Renault Zoé…' },
+    ]
+  },
+  maintenance: {
+    title: 'Votre parc à entretenir',
+    questions: [
+      { key:'nb_parc',  label:'Nombre de bornes dans votre parc', type:'pills', options:['1 – 5','6 – 20','21 – 50','Plus de 50'] },
+      { key:'marques',  label:'Marque(s) des bornes', type:'text', placeholder:'ex : Schneider, ABB, Legrand…' },
+      { key:'contrat',  label:'Situation actuelle', type:'pills', options:['Aucun contrat','Contrat à renouveler','Premier équipement'] },
+    ]
+  },
+  supervision: {
+    title: 'Votre parc à superviser',
+    questions: [
+      { key:'nb_sv',    label:'Nombre total de bornes', type:'pills', options:['1 – 5','6 – 20','21 – 50','Plus de 50'] },
+      { key:'sites',    label:'Nombre de sites distincts', type:'pills', options:['1 site','2 – 5 sites','Plus de 5 sites'] },
+      { key:'outil',    label:'Supervision actuelle', type:'pills', options:['Aucune','Solution interne','Autre fournisseur'] },
+      { key:'compta',   label:'Besoin de remontée comptable / facturation', type:'pills', options:['Oui','Non','À étudier'] },
+    ]
+  },
+  autre: null
+};
+
+const Contact = () => {
+  const [form, setForm] = React.useState({ nom:'', email:'', telephone:'', sujet:'depannage', message:'' });
+  const [details, setDetails] = React.useState({});
+  const [errs, setErrs] = React.useState({});
+  const [sent, setSent] = React.useState(false);
+  const update = (k,v) => { setForm(f => ({...f,[k]:v})); setErrs(e => ({...e,[k]:null})); };
+  const togglePill = (qKey, val) => {
+    setDetails(d => ({ ...d, [qKey]: d[qKey] === val ? '' : val }));
+  };
+  const updateDetail = (qKey, val) => setDetails(d => ({ ...d, [qKey]: val }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    const errors = {};
+    if (!form.nom.trim()) errors.nom = 'Votre nom est requis';
+    if (!form.email.includes('@')) errors.email = 'Email invalide';
+    if (!form.telephone.trim()) errors.telephone = 'Téléphone requis pour rappel';
+    if (form.sujet === 'autre' && form.message.trim().length < 10) errors.message = 'Décrivez en quelques mots votre besoin';
+    if (Object.keys(errors).length) { setErrs(errors); return; }
+    setSent(true);
+  };
+
+  const guided = GUIDED[form.sujet];
+
+  return (
+    <section className="section alt" id="contact">
+      <div className="shell">
+        <div className="section-head">
+          <div className="left">
+            <span className="eyebrow"><span className="dot"></span>Contact</span>
+            <h2>Une question, une panne, un projet ?</h2>
+            <p>Rappel sous 1h en horaires de bureau. Pour les urgences, privilégiez l'appel ou WhatsApp.</p>
+          </div>
+        </div>
+        <div className="contact-wrap">
+          <form className="contact-form" onSubmit={submit}>
+            {sent ? (
+              <div className="form-success-state">
+                <div className="success-icon"><Icon name="check" size={36} stroke={2.5}/></div>
+                <h3>Demande envoyée ✓</h3>
+                <p>Un conseiller vous recontacte dans l'heure. En cas d'urgence, appelez le 0 805 038 038.</p>
+                <button type="button" className="btn btn-outline" onClick={() => { setSent(false); setForm({ nom:'', email:'', telephone:'', sujet:'depannage', message:'' }); setDetails({}); }}>Nouvelle demande</button>
+              </div>
+            ) : (
+              <>
+                <h3>Formulaire de contact</h3>
+                <p className="form-sub">Champs marqués d'un * obligatoires.</p>
+                <div className="form-row">
+                  <div className={"field" + (errs.nom ? ' error' : '')}>
+                    <label>Nom *</label>
+                    <input type="text" value={form.nom} onChange={e => update('nom',e.target.value)} placeholder="Jean Dupont"/>
+                    {errs.nom && <span className="err">{errs.nom}</span>}
+                  </div>
+                  <div className={"field" + (errs.telephone ? ' error' : '')}>
+                    <label>Téléphone *</label>
+                    <input type="tel" value={form.telephone} onChange={e => update('telephone',e.target.value)} placeholder="06 12 34 56 78"/>
+                    {errs.telephone && <span className="err">{errs.telephone}</span>}
+                  </div>
+                </div>
+                <div className={"field" + (errs.email ? ' error' : '')}>
+                  <label>Email *</label>
+                  <input type="email" value={form.email} onChange={e => update('email',e.target.value)} placeholder="jean.dupont@email.fr"/>
+                  {errs.email && <span className="err">{errs.email}</span>}
+                </div>
+                <div className="field">
+                  <label>Type de demande</label>
+                  <select value={form.sujet} onChange={e => { update('sujet',e.target.value); setDetails({}); }}>
+                    <option value="depannage">Dépannage / panne sur ma borne</option>
+                    <option value="installation">Demande d'installation</option>
+                    <option value="maintenance">Contrat de maintenance</option>
+                    <option value="supervision">Supervision / parc multi-bornes</option>
+                    <option value="autre">Autre — je préfère m'exprimer librement</option>
+                  </select>
+                </div>
+
+                {guided ? (
+                  <div className="guided-block">
+                    <div className="guided-title">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                      {guided.title}
+                    </div>
+                    {guided.questions.map((q, qi) => (
+                      <div key={q.key} className="guided-q">
+                        <div className="ql">{q.label}</div>
+                        {q.type === 'pills' ? (
+                          <div className="pill-row">
+                            {q.options.map(opt => (
+                              <button type="button" key={opt}
+                                className={"pill" + (details[q.key] === opt ? ' active' : '')}
+                                onClick={() => togglePill(q.key, opt)}>
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <input className="guided-input" type="text"
+                            value={details[q.key] || ''}
+                            onChange={e => updateDetail(q.key, e.target.value)}
+                            placeholder={q.placeholder}/>
+                        )}
+                        {qi < guided.questions.length - 1 && <div className="guided-sep"/>}
+                      </div>
+                    ))}
+                    <div className="guided-sep"/>
+                    <div className="guided-q">
+                      <div className="ql">Précisions supplémentaires <span style={{fontWeight:400,color:'var(--gray-400)'}}>(optionnel)</span></div>
+                      <textarea className="guided-input" rows={3}
+                        value={form.message}
+                        onChange={e => update('message', e.target.value)}
+                        placeholder="Tout autre détail utile pour notre technicien…"
+                        style={{resize:'vertical'}}/>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={"field" + (errs.message ? ' error' : '')}>
+                    <label>Votre message *</label>
+                    <textarea value={form.message} onChange={e => update('message',e.target.value)}
+                      placeholder="Décrivez librement votre demande, projet ou idée de partenariat…"
+                      rows={5} style={{resize:'vertical'}}/>
+                    {errs.message && <span className="err">{errs.message}</span>}
+                  </div>
+                )}
+
+                <div className="form-submit">
+                  <button className="btn btn-primary" type="submit">Envoyer ma demande<Icon name="arrow-right" size={16}/></button>
+                  <a href="tel:0805038038" className="btn btn-navy"><Icon name="phone" size={16}/>Appeler</a>
+                </div>
+              </>
+            )}
+          </form>
+          <aside className="contact-aside">
+            <a href="tel:0805038038" className="contact-card phone">
+              <div className="ic"><Icon name="phone" size={18}/></div>
+              <div>
+                <div className="lbl">Hotline 24/7</div>
+                <div className="val">0 805 038 038</div>
+                <div className="sub">Gratuit · 7j/7 weekends et fériés</div>
+              </div>
+            </a>
+            <a href="mailto:hello@sosborne.fr" className="contact-card mail">
+              <div className="ic"><Icon name="message" size={18}/></div>
+              <div>
+                <div className="lbl">Email</div>
+                <div className="val">hello@sosborne.fr</div>
+                <div className="sub">Réponse sous 2h en jours ouvrés</div>
+              </div>
+            </a>
+            <a href="https://wa.me/33700000000" className="contact-card wa" target="_blank" rel="noopener">
+              <div className="ic"><Icon name="message" size={18}/></div>
+              <div>
+                <div className="lbl">WhatsApp</div>
+                <div className="val">+33 7 00 00 00 00</div>
+                <div className="sub">Envoyez une photo de votre borne</div>
+              </div>
+            </a>
+            <a href="tel:0805038038" className="contact-card urg">
+              <div className="ic"><Icon name="bolt" size={18}/></div>
+              <div>
+                <div className="lbl">Urgence panne</div>
+                <div className="val">Intervention 24h</div>
+                <div className="sub">IDF + régions à 3h max</div>
+              </div>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+
+
+const Footer = () => (
+  <footer className="foot">
+    <div className="shell">
+      <div className="foot-grid">
+        <div className="brand">
+          <div className="brand-logo" style={{padding:'4px 0'}}>
+            <img src="logo.png" alt="SOS BORNE" style={{height:120,width:'auto',display:'block',objectFit:'contain',filter:'brightness(0) invert(1)'}}/>
+          </div>
+          <p>La référence française du dépannage et de la maintenance de bornes de recharge IRVE. Certifié Qualifelec, partenaire ADVENIR.</p>
+          <div className="socials">
+            <a href="#"><Icon name="instagram" size={16}/></a>
+            <a href="#"><Icon name="linkedin" size={16}/></a>
+            <a href="#"><Icon name="facebook" size={16}/></a>
+            <a href="#"><Icon name="youtube" size={16}/></a>
+          </div>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#services">Dépannage 24/7</a></li>
+            <li><a href="#services">Installation IRVE</a></li>
+            <li><a href="#services">Maintenance</a></li>
+            <li><a href="#services">Supervision</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Pour qui</h4>
+          <ul>
+            <li><a href="#audiences">Particuliers</a></li>
+            <li><a href="#audiences">Entreprises</a></li>
+            <li><a href="#audiences">Copropriétés</a></li>
+            <li><a href="#audiences">Collectivités</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Entreprise</h4>
+          <ul>
+            <li><a href="#">À propos</a></li>
+            <li><a href="#">Devenir technicien</a></li>
+            <li><a href="#">Presse</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="tel:0805038038">0 805 038 038</a><span style={{color:'rgba(255,255,255,.4)',fontSize:12,display:'block'}}>(appel gratuit, 24/7)</span></li>
+            <li><a href="mailto:hello@sosborne.fr">hello@sosborne.fr</a></li>
+            <li>120 rue La Fayette<br/>75010 Paris</li>
+          </ul>
+        </div>
+      </div>
+      <div className="legal">
+        <span>© 2026 SOS BORNE SAS — SIRET 912 345 678 00012 — Capital 250 000€</span>
+        <span style={{display:'flex',gap:20}}>
+          <a href="#">Mentions légales</a>
+          <a href="#">CGV</a>
+          <a href="#">Confidentialité</a>
+          <a href="#">Cookies</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+);
+
+/* ═══════════════════════════════════════════
+   CHAT WIDGET (B)
+═══════════════════════════════════════════ */
+const ChatWidget = () => {
+  const [open, setOpen] = React.useState(false);
+  const [msgs, setMsgs] = React.useState([
+    { who:'bot', t:"Bonjour 👋 Je suis Léa, conseillère SOS BORNE. Que puis-je faire pour vous ?" },
+  ]);
+  const [draft, setDraft] = React.useState('');
+  const bodyRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const h = () => setOpen(true);
+    window.addEventListener('open-chat', h);
+    return () => window.removeEventListener('open-chat', h);
+  }, []);
+  React.useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+  }, [msgs, open]);
+
+  const reply = (q) => {
+    setMsgs(m => [...m, { who:'me', t:q }]);
+    setTimeout(() => {
+      const ans = q.toLowerCase().includes('panne')
+        ? "J'organise une intervention. Pouvez-vous me communiquer votre code postal ?"
+        : q.toLowerCase().includes('prix') || q.toLowerCase().includes('tarif')
+        ? "L'Assistance est à 19,90€/mois sans engagement. Souhaitez-vous un devis personnalisé ?"
+        : q.toLowerCase().includes('install')
+        ? "Pour une installation, je vous propose une visite technique offerte. Vous êtes en maison ou en copropriété ?"
+        : null;
+      setMsgs(m => [...m, { who:'bot', t:ans || "Je transmets votre demande à un expert qui vous recontacte sous 5 minutes." }]);
+    }, 700);
+  };
+  const send = (e) => { e.preventDefault(); if (draft.trim()) { reply(draft); setDraft(''); } };
+
+  return (
+    <>
+      {!open && (
+        <button className="chat-fab" onClick={() => setOpen(true)}>
+          <Icon name="message" size={22}/>
+          <span className="badge">1</span>
+        </button>
+      )}
+      {open && (
+        <div className="chat-panel">
+          <div className="chat-head">
+            <div className="av">L</div>
+            <div>
+              <h4>Léa — SOS BORNE</h4>
+              <p>En ligne · répond en 2 min</p>
+            </div>
+            <button className="x" onClick={() => setOpen(false)}><Icon name="x" size={16}/></button>
+          </div>
+          <div className="chat-body" ref={bodyRef}>
+            {msgs.map((m,i) => <div key={i} className={"chat-msg " + m.who}>{m.t}</div>)}
+          </div>
+          <div className="chat-suggestions">
+            <button className="chat-sug" onClick={() => reply("J'ai une panne sur ma borne")}>J'ai une panne</button>
+            <button className="chat-sug" onClick={() => reply("Quels sont vos tarifs ?")}>Vos tarifs</button>
+            <button className="chat-sug" onClick={() => reply("Je veux installer une borne")}>Installer une borne</button>
+          </div>
+          <form className="chat-input" onSubmit={send}>
+            <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Écrivez un message…"/>
+            <button className="chat-send" type="submit"><Icon name="send" size={16}/></button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+};
+
+/* ═══════════════════════════════════════════
+   WHATSAPP FAB (A)
+═══════════════════════════════════════════ */
+const WhatsAppFAB = () => (
+  <a href="https://wa.me/33700000000" className="wa-fab" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+);
+
+/* ═══════════════════════════════════════════
+   APP ROOT
+═══════════════════════════════════════════ */
+
+
+const App = () => (
+  <>
+    <Nav/>
+    <Contact/>
+    <Footer/>
+    <ChatWidget/>
+    <WhatsAppFAB/>
+  </>
+);
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+</body>
+</html>

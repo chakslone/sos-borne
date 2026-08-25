@@ -1,0 +1,2 @@
+mkdir mon-site && cd mon-site
+claude

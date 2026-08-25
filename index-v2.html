@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS BORNE — Dépannage IRVE 24h</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+/* ── TOKENS ── */
+:root {
+  --ink:    #0B1628;
+  --ink2:   #2D3A50;
+  --muted:  #64748B;
+  --line:   #E8ECF2;
+  --bg:     #F7F9FC;
+  --white:  #FFFFFF;
+  --blue:   #0057FF;
+  --blue-h: #0044CC;
+  --sky:    #E8F0FF;
+  --orange: #FF5C1A;
+  --orange-h:#E04A10;
+  --orange-s:#FFF0EB;
+  --green:  #00BF6F;
+  --green-s:#E6FFF4;
+  --dark:   #08101F;
+  --dark2:  #0D1829;
+
+  --r:   8px;
+  --r2: 14px;
+  --r3: 20px;
+  --sh:  0 2px 12px rgba(11,22,40,.07), 0 1px 3px rgba(11,22,40,.05);
+  --sh2: 0 8px 40px rgba(11,22,40,.12), 0 2px 8px rgba(11,22,40,.06);
+  --sh-blue: 0 8px 32px rgba(0,87,255,.22);
+  --sh-or:   0 8px 32px rgba(255,92,26,.28);
+}
+
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--white);color:var(--ink);-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.022em;line-height:1.1;}
+a{color:inherit;text-decoration:none;}
+img{display:block;max-width:100%;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+
+/* ── LAYOUT ── */
+.shell{width:100%;max-width:1200px;margin:0 auto;padding:0 28px;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:var(--r);font-weight:600;font-size:15px;transition:all .18s ease;white-space:nowrap;cursor:pointer;}
+.btn:active{transform:translateY(1px);}
+.btn-or{background:var(--orange);color:#fff;box-shadow:var(--sh-or);}
+.btn-or:hover{background:var(--orange-h);box-shadow:0 12px 40px rgba(255,92,26,.38);transform:translateY(-1px);}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:var(--sh-blue);}
+.btn-blue:hover{background:var(--blue-h);box-shadow:0 12px 40px rgba(0,87,255,.32);transform:translateY(-1px);}
+.btn-out{background:transparent;color:var(--ink);border:1.5px solid var(--line);}
+.btn-out:hover{border-color:var(--blue);color:var(--blue);}
+.btn-wh{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.2);}
+.btn-wh:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);}
+.btn-lg{height:54px;padding:0 28px;font-size:16px;border-radius:var(--r2);}
+.btn-sm{height:36px;padding:0 14px;font-size:13px;border-radius:6px;}
+
+/* ── CHIP ── */
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;}
+.chip-blue{background:var(--sky);color:var(--blue);}
+.chip-or{background:var(--orange-s);color:var(--orange);}
+.chip-gr{background:var(--green-s);color:var(--green);}
+.chip .dot{width:6px;height:6px;border-radius:50%;}
+.chip-blue .dot{background:var(--blue);box-shadow:0 0 6px var(--blue);}
+.chip-or  .dot{background:var(--orange);}
+.chip-gr  .dot{background:var(--green);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{box-shadow:0 0 0 var(--green);}50%{box-shadow:0 0 8px var(--green);}}
+
+/* ── SECTION ── */
+.sec{padding:88px 0;}
+.sec-alt{background:var(--bg);}
+.sec-dark{background:var(--dark);}
+.sec-tag{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:block;}
+.sec h2{font-size:clamp(30px,3.2vw,46px);}
+.sec p.lead{font-size:17px;line-height:1.65;color:var(--muted);margin-top:14px;}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease;}
+.reveal.in{opacity:1;transform:none;}
+.d1{transition-delay:.1s;} .d2{transition-delay:.2s;} .d3{transition-delay:.3s;} .d4{transition-delay:.4s;}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;inset-inline:0;z-index:100;transition:all .3s;}
+.nav.up{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);box-shadow:var(--sh);}
+.nav-inner{display:flex;align-items:center;height:68px;gap:20px;}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:18px;color:var(--ink);}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;}
+.nav-links{display:flex;gap:2px;margin-left:16px;}
+.nav-links a{padding:7px 13px;border-radius:var(--r);font-size:14px;font-weight:500;color:var(--muted);transition:all .15s;}
+.nav-links a:hover,.nav-links a.on{background:var(--bg);color:var(--ink);}
+.nav-end{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nav-phone{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);padding:7px 12px;border-radius:var(--r);}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(0,191,111,.4);animation:ping 1.8s ease-in-out infinite;}
+@keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(0,191,111,.5);}60%{box-shadow:0 0 0 8px rgba(0,191,111,0);}}
+.hbg{display:none;flex-direction:column;gap:5px;padding:8px;border-radius:var(--r);background:var(--bg);}
+.hbg span{width:20px;height:2px;background:var(--ink);border-radius:2px;transition:.25s;}
+.hbg.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hbg.open span:nth-child(2){opacity:0;}
+.hbg.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mob-nav{display:none;position:fixed;inset:0;z-index:99;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.mob-nav.open{display:flex;}
+.mob-nav a{font-family:'Space Grotesk';font-size:22px;font-weight:700;color:var(--muted);padding:10px 28px;border-radius:var(--r2);transition:.18s;}
+.mob-nav a:hover{background:var(--bg);color:var(--ink);}
+
+/* ── HERO (DARK) ── */
+.hero{position:relative;min-height:96vh;display:flex;align-items:center;padding:88px 0 72px;overflow:hidden;background:var(--dark);}
+.hero-img{position:absolute;inset:0;z-index:0;}
+.hero-img img{width:100%;height:100%;object-fit:cover;opacity:.38;}
+.hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(8,16,31,.95) 40%,rgba(8,16,31,.5) 100%);}
+.hero-grid{display:grid;grid-template-columns:1fr 480px;gap:64px;align-items:center;position:relative;z-index:1;}
+.hero h1{font-size:clamp(42px,5.5vw,76px);color:#fff;margin:18px 0 22px;}
+.hero h1 em{font-style:normal;color:var(--orange);}
+.hero-sub{font-size:18px;line-height:1.65;color:rgba(255,255,255,.68);max-width:500px;margin-bottom:36px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px;}
+.hero-proof{display:flex;flex-wrap:wrap;gap:20px;}
+.proof-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);}
+.proof-item svg{color:var(--green);flex-shrink:0;}
+
+/* HERO CARD */
+.hero-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r3);backdrop-filter:blur(16px);overflow:hidden;animation:bob 5s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.hc-top{padding:20px 20px 0;}
+.hc-map{height:260px;border-radius:12px;overflow:hidden;margin:14px 0;}
+.hc-bot{padding:0 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.hc-eta-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.hc-eta{font-family:'Space Grotesk';font-size:46px;font-weight:700;color:var(--orange);line-height:1;}
+.hc-eta sup{font-size:18px;color:rgba(255,255,255,.5);font-weight:500;}
+.hc-cta{background:var(--orange);color:#fff;font-weight:700;font-size:13px;padding:10px 18px;border-radius:var(--r);cursor:pointer;transition:.18s;}
+.hc-cta:hover{background:var(--orange-h);transform:translateY(-1px);}
+.hc-badge{position:absolute;left:-16px;bottom:40px;background:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh2);}
+.hc-badge .ico{width:34px;height:34px;border-radius:8px;background:var(--green-s);color:var(--green);display:grid;place-items:center;flex-shrink:0;}
+.hc-badge .num{font-family:'Space Grotesk';font-size:20px;font-weight:700;color:var(--ink);}
+.hc-badge .lbl{font-size:11px;color:var(--muted);}
+.hc-tags{display:flex;flex-wrap:wrap;gap:5px;padding:0 20px 16px;}
+.hc-t{font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.1);}
+.hc-t.hi{background:rgba(255,92,26,.15);color:var(--orange);border-color:rgba(255,92,26,.3);}
+
+/* ── LOGOS ── */
+.logos-sec{padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;}
+.logos-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:18px;}
+.mq{display:flex;gap:60px;width:max-content;animation:mq 22s linear infinite;}
+.mq:hover{animation-play-state:paused;}
+.mq-item{font-family:'Space Grotesk';font-weight:700;font-size:16px;color:#B0BBC8;white-space:nowrap;transition:color .2s;}
+.mq-item:hover{color:var(--ink);}
+@keyframes mq{to{transform:translateX(-50%);}}
+
+/* ── STEPS ── */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:step;}
+.step{padding:28px 24px;border-radius:var(--r2);background:var(--white);border:1px solid var(--line);box-shadow:var(--sh);position:relative;transition:.25s;}
+.step::before{counter-increment:step;content:counter(step,'0') counter(step);position:absolute;top:22px;right:22px;font-family:'Space Grotesk';font-size:22px;font-weight:700;color:var(--line);}
+.step:hover{border-color:var(--blue);box-shadow:var(--sh2);transform:translateY(-2px);}
+.step.hi{border-color:var(--blue);background:var(--sky);}
+.step.hi::before{color:rgba(0,87,255,.15);}
+.step-ico{width:44px;height:44px;border-radius:var(--r);background:var(--bg);color:var(--blue);display:grid;place-items:center;margin-bottom:16px;}
+.step.hi .step-ico{background:var(--blue);color:#fff;}
+.step h3{font-size:17px;margin-bottom:8px;}
+.step p{font-size:14px;line-height:1.55;color:var(--muted);}
+
+/* ── SERVICES ── */
+.tabs-row{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:44px;overflow-x:auto;}
+.tab-btn{padding:12px 20px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;transition:.18s;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+.tab-btn:hover{color:var(--ink);}
+.tab-btn.on{color:var(--blue);border-bottom-color:var(--blue);}
+.tab-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--sky);color:var(--blue);}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+.svc-copy h3{font-size:28px;margin-bottom:14px;}
+.svc-copy p{font-size:16px;line-height:1.65;color:var(--muted);}
+.feat-list{list-style:none;margin:22px 0 28px;display:grid;gap:11px;}
+.feat-list li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2);}
+.chk{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--green-s);color:var(--green);display:grid;place-items:center;}
+.svc-img{border-radius:var(--r3);overflow:hidden;position:relative;aspect-ratio:4/3;}
+.svc-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.svc-img:hover img{transform:scale(1.04);}
+.svc-stat{position:absolute;left:16px;bottom:16px;background:rgba(8,16,31,.88);border-radius:var(--r2);padding:12px 18px;backdrop-filter:blur(12px);}
+.svc-stat .n{font-family:'Space Grotesk';font-size:26px;font-weight:700;color:#fff;}
+.svc-stat .l{font-size:11px;color:rgba(255,255,255,.55);}
+.svc-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ── STATS ── */
+.stats-bar{padding:72px 0;background:var(--dark);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;}
+.stat-n{font-family:'Space Grotesk';font-size:52px;font-weight:700;line-height:1;color:var(--orange);letter-spacing:-.03em;}
+.stat-l{font-size:14px;color:rgba(255,255,255,.5);margin-top:8px;line-height:1.45;}
+.stats-bar .divider{width:1px;background:rgba(255,255,255,.08);margin:0 -20px;}
+
+/* ── PRICING ── */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;}
+.plan{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r3);padding:32px;position:relative;transition:.25s;}
+.plan:hover{box-shadow:var(--sh2);}
+.plan.feat{background:var(--dark);border-color:var(--dark);color:#fff;}
+.plan-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:999px;white-space:nowrap;}
+.plan-name{font-family:'Space Grotesk';font-size:19px;font-weight:700;margin-bottom:6px;}
+.plan.feat .plan-name,.plan.feat p{color:rgba(255,255,255,.9);}
+.plan-blurb{font-size:13px;color:var(--muted);line-height:1.5;min-height:38px;}
+.plan.feat .plan-blurb{color:rgba(255,255,255,.55);}
+.plan-price{display:flex;align-items:baseline;gap:4px;margin:20px 0 4px;}
+.plan-amt{font-family:'Space Grotesk';font-size:48px;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-.04em;}
+.plan.feat .plan-amt{color:#fff;}
+.plan-per{font-size:14px;color:var(--muted);}
+.plan.feat .plan-per{color:rgba(255,255,255,.45);}
+.plan-strike{font-size:12px;color:var(--muted);min-height:16px;}
+.plan-feats{list-style:none;margin:20px 0 24px;display:grid;gap:10px;}
+.plan-feats li{display:flex;gap:9px;font-size:14px;color:var(--ink2);}
+.plan.feat .plan-feats li{color:rgba(255,255,255,.75);}
+.plan-feats li svg{color:var(--green);flex-shrink:0;margin-top:1px;}
+.plan.feat .plan-feats li svg{color:var(--orange);}
+.plan-cta{width:100%;}
+
+/* ── TESTIMONIALS ── */
+.testi{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;}
+.tcard{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r2);padding:28px;display:flex;flex-direction:column;gap:16px;transition:.25s;}
+.tcard:hover{border-color:var(--blue);box-shadow:var(--sh2);}
+.tcard.feat{background:var(--dark);border-color:var(--dark);}
+.tcard.feat blockquote,.tcard.feat .t-name{color:#fff;}
+.tcard.feat .t-role{color:rgba(255,255,255,.5);}
+.stars{color:var(--orange);letter-spacing:3px;font-size:13px;}
+.tcard blockquote{font-family:'Space Grotesk';font-size:16px;line-height:1.55;color:var(--ink);font-weight:500;}
+.tcard.feat blockquote{font-size:19px;}
+.t-who{display:flex;align-items:center;gap:12px;margin-top:auto;}
+.t-av{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--line);}
+.tcard.feat .t-av{border-color:rgba(255,255,255,.15);}
+.t-name{font-size:14px;font-weight:600;color:var(--ink);}
+.t-role{font-size:12px;color:var(--muted);}
+
+/* ── FAQ ── */
+.faq-wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:72px;align-items:start;}
+.faq-side h2{font-size:clamp(26px,3vw,38px);margin:14px 0 16px;}
+.faq-side p{font-size:16px;color:var(--muted);line-height:1.6;}
+.faq-list{display:flex;flex-direction:column;}
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-weight:600;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;transition:color .15s;gap:14px;}
+.faq-q:hover{color:var(--blue);}
+.faq-item.open .faq-q{color:var(--blue);}
+.faq-plus{width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex-shrink:0;transition:.22s;border:1px solid var(--line);}
+.faq-item.open .faq-plus{background:var(--blue);color:#fff;border-color:var(--blue);transform:rotate(45deg);}
+.faq-a{font-size:15px;line-height:1.65;color:var(--muted);max-height:0;overflow:hidden;transition:max-height .32s ease,padding .22s;}
+.faq-item.open .faq-a{max-height:260px;padding-bottom:18px;}
+
+/* ── CTA BAND ── */
+.cta-band{background:var(--blue);padding:72px 0;position:relative;overflow:hidden;}
+.cta-band::before{content:'';position:absolute;right:-5%;top:-80%;width:500px;height:500px;background:rgba(255,255,255,.06);border-radius:50%;}
+.cta-inner{display:grid;grid-template-columns:1.4fr 1fr;gap:56px;align-items:center;position:relative;z-index:1;}
+.cta-band h2{font-size:clamp(26px,2.8vw,40px);color:#fff;line-height:1.1;}
+.cta-band p{color:rgba(255,255,255,.72);font-size:17px;line-height:1.6;margin:14px 0 26px;}
+.cta-items{display:flex;flex-wrap:wrap;gap:14px;}
+.cta-item{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:rgba(255,255,255,.75);}
+.cta-item svg{color:rgba(255,255,255,.9);}
+.cta-form{background:#fff;border-radius:var(--r2);padding:7px 7px 7px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.cta-form input{flex:1;border:none;outline:none;background:transparent;font-size:15px;color:var(--ink);font-family:inherit;min-width:0;}
+.cta-form input::placeholder{color:#B0BBC8;}
+.cta-success{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:var(--r2);padding:18px 22px;color:#fff;display:flex;align-items:center;gap:12px;font-weight:600;}
+
+/* ── CONTACT ── */
+.contact-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:start;}
+.cform{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r3);padding:40px;}
+.cform h3{font-size:22px;margin-bottom:6px;}
+.cform-sub{font-size:13px;color:var(--muted);margin-bottom:26px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.field label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);font-family:inherit;font-size:14.5px;color:var(--ink);transition:.18s;}
+.field textarea{resize:vertical;min-height:100px;font-family:inherit;}
+.field select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 13px center;background-color:var(--bg);padding-right:36px;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(0,87,255,.08);}
+.field.err input,.field.err textarea{border-color:var(--orange);}
+.field .errmsg{font-size:12px;color:var(--orange);}
+.factions{display:flex;gap:10px;margin-top:14px;}
+.fsuccess{text-align:center;padding:40px 16px;}
+.fsuccess .ico{width:68px;height:68px;border-radius:50%;background:var(--green-s);color:var(--green);margin:0 auto 18px;display:grid;place-items:center;border:2px solid rgba(0,191,111,.2);}
+.fsuccess h3{font-size:20px;margin-bottom:8px;}
+.fsuccess p{color:var(--muted);line-height:1.6;margin-bottom:22px;}
+.contact-aside{display:flex;flex-direction:column;gap:10px;}
+.cc{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r2);padding:16px 18px;display:flex;align-items:center;gap:14px;transition:.18s;cursor:pointer;}
+.cc:hover{border-color:var(--blue);box-shadow:var(--sh);}
+.cc-ico{width:42px;height:42px;border-radius:var(--r);display:grid;place-items:center;flex-shrink:0;color:#fff;}
+.cc.ph .cc-ico{background:var(--blue);}
+.cc.em .cc-ico{background:#6C63FF;}
+.cc.wa .cc-ico{background:#25D366;}
+.cc.ur .cc-ico{background:var(--orange);}
+.cc-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
+.cc-val{font-family:'Space Grotesk';font-weight:700;font-size:15px;color:var(--ink);}
+.cc-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+
+/* ── FOOTER ── */
+.footer{background:var(--ink);padding:64px 0 32px;}
+.footer a{color:rgba(255,255,255,.5);transition:color .15s;}
+.footer a:hover{color:#fff;}
+.ft-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:40px;padding-bottom:52px;border-bottom:1px solid rgba(255,255,255,.07);}
+.ft-brand .logo{margin-bottom:14px;}
+.ft-brand .logo .mark{background:var(--orange);}
+.ft-brand p{font-size:13px;line-height:1.7;color:rgba(255,255,255,.45);max-width:260px;}
+.ft-brand .socials{display:flex;gap:8px;margin-top:16px;}
+.ft-brand .socials a{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.06);display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);transition:.18s;}
+.ft-brand .socials a:hover{background:var(--orange);border-color:var(--orange);color:#fff;}
+.footer h4{color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;font-family:'Inter';font-weight:600;}
+.footer ul{list-style:none;display:grid;gap:9px;font-size:13px;}
+.ft-legal{display:flex;align-items:center;justify-content:space-between;padding-top:26px;font-size:12px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:14px;}
+.ft-legal a{color:rgba(255,255,255,.35);}
+.ft-legal a:hover{color:rgba(255,255,255,.7);}
+.ft-links{display:flex;gap:18px;}
+
+/* ── CHAT ── */
+.chat-fab{position:fixed;right:24px;bottom:24px;z-index:200;width:56px;height:56px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;box-shadow:var(--sh-or);transition:transform .2s;cursor:pointer;}
+.chat-fab:hover{transform:scale(1.08);}
+.chat-notif{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;}
+.cpanel{position:fixed;right:24px;bottom:92px;z-index:200;width:356px;max-width:calc(100vw - 32px);background:#fff;border:1.5px solid var(--line);border-radius:var(--r3);box-shadow:0 24px 72px rgba(11,22,40,.18);overflow:hidden;display:flex;flex-direction:column;animation:sup .22s cubic-bezier(.2,.8,.3,1);}
+@keyframes sup{from{transform:translateY(10px) scale(.97);opacity:0;}to{transform:none;opacity:1;}}
+.cp-head{background:var(--dark);padding:16px;display:flex;align-items:center;gap:12px;}
+.cp-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#c03a0e);display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;}
+.cp-head h4{font-size:14px;color:#fff;margin:0;}
+.cp-status{font-size:11px;color:rgba(255,255,255,.5);margin:2px 0 0;display:flex;align-items:center;gap:5px;}
+.cp-status::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 5px var(--green);}
+.cp-x{margin-left:auto;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:rgba(255,255,255,.5);cursor:pointer;transition:.15s;}
+.cp-x:hover{background:rgba(255,255,255,.1);color:#fff;}
+.cp-body{padding:14px;max-height:270px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;background:var(--bg);}
+.cmsg{padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.45;max-width:88%;}
+.cmsg.bot{background:#fff;color:var(--ink);border-bottom-left-radius:3px;box-shadow:var(--sh);}
+.cmsg.me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.cp-sugs{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 10px;background:var(--bg);}
+.cp-sug{padding:7px 12px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;transition:.15s;}
+.cp-sug:hover{border-color:var(--orange);color:var(--orange);}
+.cp-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:center;}
+.cp-in input{flex:1;border:1.5px solid var(--line);border-radius:var(--r);padding:9px 13px;font-size:14px;color:var(--ink);font-family:inherit;outline:none;transition:.18s;}
+.cp-in input:focus{border-color:var(--blue);}
+.cp-send{width:36px;height:36px;border-radius:var(--r);background:var(--orange);color:#fff;display:grid;place-items:center;cursor:pointer;transition:.18s;flex-shrink:0;}
+.cp-send:hover{background:var(--orange-h);}
+
+/* WA */
+.wa-fab{position:fixed;left:24px;bottom:24px;z-index:200;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(37,211,102,.38);transition:transform .2s;}
+.wa-fab:hover{transform:scale(1.08);}
+
+/* LEAFLET */
+.leaflet-container{background:var(--dark)!important;}
+.leaflet-control-attribution{background:rgba(8,16,31,.8)!important;color:rgba(255,255,255,.3)!important;font-size:9px!important;}
+.dept-tip{background:var(--dark)!important;color:#fff!important;border:1px solid rgba(0,87,255,.4)!important;font-family:'Inter',sans-serif!important;font-size:12px!important;padding:6px 11px!important;border-radius:7px!important;box-shadow:0 4px 20px rgba(0,0,0,.3)!important;}
+.dept-tip::before{display:none!important;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .hero-grid,.svc-grid,.cta-inner,.contact-grid{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr 1fr;}
+  .plans{grid-template-columns:1fr;}
+  .testi{grid-template-columns:1fr;}
+  .faq-wrap{grid-template-columns:1fr;gap:36px;}
+  .ft-grid{grid-template-columns:1fr 1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .hc-badge{display:none;}
+}
+@media(max-width:768px){
+  .nav-links,.nav-phone{display:none;}
+  .hbg{display:flex;}
+  .sec{padding:64px 0;}
+  .steps{grid-template-columns:1fr;}
+  .hero{min-height:auto;padding:80px 0 60px;}
+  .hero-btns{flex-direction:column;}
+  .hero-btns .btn{width:100%;justify-content:center;}
+  .shell{padding:0 18px;}
+  .cta-band{padding:52px 0;}
+  .frow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const {useState, useEffect, useRef} = React;
+
+/* ── SVG ICONS ── */
+const I = ({n,s=20,w=2}) => {
+  const p={width:s,height:s,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:w,strokeLinecap:"round",strokeLinejoin:"round"};
+  const d={
+    bolt:    <svg {...p}><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>,
+    check:   <svg {...p}><path d="M5 12l5 5L20 7"/></svg>,
+    arr:     <svg {...p}><path d="M5 12h14M13 5l7 7-7 7"/></svg>,
+    phone:   <svg {...p}><path d="M22 16.92v3a2 2 0 01-2.18 2 19.86 19.86 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.86 19.86 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>,
+    shield:  <svg {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+    clock:   <svg {...p}><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>,
+    pin:     <svg {...p}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+    msg:     <svg {...p}><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>,
+    send:    <svg {...p}><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>,
+    plus:    <svg {...p}><path d="M12 5v14M5 12h14"/></svg>,
+    x:       <svg {...p}><path d="M18 6L6 18M6 6l12 12"/></svg>,
+    home:    <svg {...p}><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>,
+    bldg:    <svg {...p}><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>,
+    users:   <svg {...p}><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>,
+    tool:    <svg {...p}><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>,
+    ig:      <svg {...p}><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01"/></svg>,
+    li:      <svg {...p}><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6zM2 9h4v12H2zM4 6a2 2 0 100-4 2 2 0 000 4z"/></svg>,
+    fb:      <svg {...p}><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>,
+  };
+  return d[n] || null;
+};
+
+/* ── INTERSECTION REVEAL ── */
+const useReveal = () => {
+  useEffect(() => {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+    },{threshold:0.1});
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    return () => io.disconnect();
+  },[]);
+};
+
+/* ── COUNTER ── */
+const Counter = ({val, suf=''}) => {
+  const [n, setN] = useState(0);
+  const ref = useRef(null);
+  const done = useRef(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if(e.isIntersecting && !done.current){
+        done.current = true;
+        const target = parseFloat(val);
+        const isFloat = String(val).includes('.');
+        const dur = 1800;
+        const start = Date.now();
+        const tick = () => {
+          const p = Math.min((Date.now()-start)/dur,1);
+          const ease = 1-Math.pow(1-p,3);
+          setN(isFloat ? +(ease*target).toFixed(1) : Math.floor(ease*target));
+          if(p<1) requestAnimationFrame(tick);
+          else setN(target);
+        };
+        requestAnimationFrame(tick);
+      }
+    },{threshold:0.5});
+    if(ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  },[val]);
+  return <span ref={ref}>{typeof n==='number'&&String(n).includes('.')?n.toFixed(1):n.toLocaleString('fr-FR')}{suf}</span>;
+};
+
+/* ── FRANCE MAP DATA ── */
+const COV=['75','77','78','91','92','93','94','95','02','59','60','80','14','27','61','76','28','41','45','10','51','21','58','89','53','72'];
+const D=(c,n,w,s,e,f)=>({type:'Feature',properties:{code:c,nom:n},geometry:{type:'Polygon',coordinates:[[[w,f],[e,f],[e,s],[w,s],[w,f]]]}});
+const GEO={type:'FeatureCollection',features:[
+  D('01','Ain',4.60,45.50,6.02,46.67),D('02','Aisne',2.97,48.87,4.44,50.08),D('03','Allier',2.38,46.08,3.98,47.00),D('05','Hautes-Alpes',5.49,44.25,7.18,45.12),D('06','Alpes-Maritimes',6.65,43.48,7.82,44.38),D('07','Ardèche',3.85,44.22,4.88,45.38),D('08','Ardennes',4.02,49.28,5.40,50.18),D('09','Ariège',0.97,42.68,2.28,43.22),D('10','Aube',3.33,47.78,4.92,48.70),D('11','Aude',1.72,42.68,3.20,43.58),D('13','Bouches-du-Rhône',4.58,43.17,5.88,43.93),D('14','Calvados',-1.10,48.80,0.42,49.45),D('15','Cantal',2.20,44.58,3.50,45.50),D('18','Cher',1.70,46.60,3.10,47.60),D('21','Côte-d\'Or',3.90,46.88,5.60,48.00),D('22','Côtes-d\'Armor',-3.80,48.00,-1.90,48.90),D('25','Doubs',5.68,46.78,7.10,47.78),D('26','Drôme',4.58,44.08,5.82,45.28),D('27','Eure',0.50,48.65,1.90,49.48),D('28','Eure-et-Loir',0.80,47.95,2.00,48.88),D('29','Finistère',-5.20,47.68,-3.48,48.78),D('30','Gard',3.28,43.45,4.72,44.48),D('31','Haute-Garonne',0.58,42.68,2.12,43.98),D('33','Gironde',-1.28,44.08,0.22,45.58),D('34','Hérault',2.78,43.18,4.42,44.02),D('35','Ille-et-Vilaine',-2.28,47.62,-1.08,48.72),D('37','Indre-et-Loire',0.02,46.80,1.42,47.72),D('38','Isère',4.88,44.68,6.40,45.92),D('40','Landes',-1.52,43.47,0.12,44.52),D('41','Loir-et-Cher',0.58,47.28,2.12,48.08),D('44','Loire-Atlantique',-2.58,46.98,-1.02,47.88),D('45','Loiret',1.58,47.48,3.10,48.28),D('49','Maine-et-Loire',-1.60,47.08,0.02,47.92),D('50','Manche',-2.12,48.47,-0.62,49.72),D('51','Marne',3.18,48.47,5.12,49.52),D('53','Mayenne',-1.52,47.78,-0.08,48.58),D('57','Moselle',5.78,48.58,7.80,49.52),D('58','Nièvre',2.80,46.68,4.22,47.60),D('59','Nord',2.52,50.18,4.28,51.08),D('60','Oise',1.88,49.00,3.18,49.78),D('61','Orne',-0.72,48.28,0.90,49.00),D('62','Pas-de-Calais',1.58,49.98,3.00,50.98),D('64','Pyrénées-Atlantiques',-1.88,42.88,-0.18,43.88),D('67','Bas-Rhin',6.82,47.88,8.28,49.08),D('69','Rhône',4.28,45.48,5.18,46.32),D('71','Saône-et-Loire',3.60,46.08,5.52,47.18),D('72','Sarthe',-0.30,47.68,0.82,48.42),D('75','Paris',2.22,48.81,2.47,48.90),D('76','Seine-Maritime',0.08,49.28,2.10,50.10),D('77','Seine-et-Marne',2.40,48.08,3.60,49.10),D('78','Yvelines',1.38,48.38,2.18,49.08),D('80','Somme',1.38,49.58,3.18,50.42),D('83','Var',5.58,43.08,6.90,43.80),D('84','Vaucluse',4.58,43.68,5.72,44.48),D('86','Vienne',0.08,46.28,1.32,47.10),D('89','Yonne',2.80,47.38,4.28,48.28),D('91','Essonne',1.88,48.18,2.62,48.78),D('92','Hauts-de-Seine',2.14,48.76,2.38,48.96),D('93','Seine-Saint-Denis',2.32,48.82,2.58,49.00),D('94','Val-de-Marne',2.32,48.70,2.65,48.88),D('95',"Val-d'Oise",1.58,48.98,2.72,49.25),
+]};
+
+const FranceMap = () => {
+  const ref = useRef(null);
+  const mRef = useRef(null);
+  useEffect(() => {
+    if(mRef.current||!ref.current||!window.L) return;
+    const map = L.map(ref.current,{center:[46.8,1.7],zoom:5,zoomControl:false,attributionControl:true,scrollWheelZoom:false,dragging:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{attribution:'© OSM © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+    L.geoJSON(GEO,{
+      style: f => {
+        const ok=COV.includes(f.properties.code);
+        return {fillColor:ok?'#FF5C1A':'#fff',fillOpacity:ok?.3:.04,color:ok?'rgba(255,92,26,.5)':'rgba(255,255,255,.08)',weight:ok?1.5:.5};
+      },
+      onEachFeature:(f,layer)=>{
+        const ok=COV.includes(f.properties.code);
+        layer.bindTooltip(`<b>${f.properties.nom}</b><br><span style="color:${ok?'#FF5C1A':'rgba(255,255,255,.4)'}">${ok?'✓ Zone couverte — 24h':'Hors zone — sur devis'}</span>`,{className:'dept-tip',sticky:true,direction:'top'});
+        layer.on('mouseover',function(){this.setStyle({fillOpacity:ok?.55:.09,weight:ok?2.5:1});});
+        layer.on('mouseout',function(){this.setStyle({fillOpacity:ok?.3:.04,weight:ok?1.5:.5});});
+      }
+    }).addTo(map);
+    mRef.current=map;
+    return ()=>{map.remove();mRef.current=null;};
+  },[]);
+  return <div ref={ref} style={{height:'100%',width:'100%',borderRadius:12}}/>;
+};
+
+/* ════════════════════════════
+   NAV
+════════════════════════════ */
+const Nav = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(()=>{
+    const fn=()=>setScrolled(window.scrollY>20);
+    window.addEventListener('scroll',fn);
+    return()=>window.removeEventListener('scroll',fn);
+  },[]);
+  return (
+    <>
+      <nav className={"nav"+(scrolled?' up':'')}>
+        <div className="shell nav-inner">
+          <a className="logo" href="#">
+            <span className="mark"><I n="bolt" s={18}/></span>
+            SOS BORNE
+          </a>
+          <div className="nav-links">
+            {[['#services','Services'],['#tarifs','Tarifs'],['#processus','Comment'],['#faq','FAQ'],['#contact','Contact']].map(([h,l])=>(
+              <a key={h} href={h}>{l}</a>
+            ))}
+          </div>
+          <div className="nav-end">
+            <a href="tel:0805038038" className="nav-phone"><span className="live-dot"></span>0 805 038 038</a>
+            <a className="btn btn-or btn-sm" href="#contact">Urgence 24h</a>
+            <button className={"hbg"+(open?' open':'')} onClick={()=>setOpen(!open)} aria-label="Menu">
+              <span/><span/><span/>
+            </button>
+          </div>
+        </div>
+      </nav>
+      <div className={"mob-nav"+(open?' open':'')} onClick={()=>setOpen(false)}>
+        {[['#services','Services'],['#tarifs','Tarifs'],['#processus','Comment'],['#faq','FAQ'],['#contact','Contact']].map(([h,l])=>(
+          <a key={h} href={h}>{l}</a>
+        ))}
+        <a href="tel:0805038038" style={{color:'var(--green)',marginTop:8}}>0 805 038 038</a>
+      </div>
+    </>
+  );
+};
+
+/* ════════════════════════════
+   HERO
+════════════════════════════ */
+const Hero = () => {
+  useReveal();
+  return (
+    <section className="hero">
+      <div className="hero-img">
+        <img src="https://images.unsplash.com/photo-1593941707905-522d8b5dc19c?w=1600&auto=format&fit=crop&q=80" alt="" role="presentation"/>
+      </div>
+      <div className="shell hero-grid">
+        <div className="reveal">
+          <span className="chip chip-gr"><span className="dot"></span>Disponible 7j/7 — weekends &amp; fériés</span>
+          <h1>Votre borne HS ?<br/>On arrive <em>en 24h.</em></h1>
+          <p className="hero-sub">Dépannage, installation et maintenance de bornes IRVE par des techniciens Qualifelec certifiés. 26 départements couverts en intervention directe.</p>
+          <div className="hero-btns">
+            <a href="#contact" className="btn btn-or btn-lg">Appeler maintenant <I n="phone" s={18}/></a>
+            <a href="#tarifs" className="btn btn-wh btn-lg">Voir les abonnements</a>
+          </div>
+          <div className="hero-proof">
+            <span className="proof-item"><I n="shield" s={16}/>Certifiés Qualifelec</span>
+            <span className="proof-item"><I n="clock" s={16}/>Intervention sous 24h</span>
+            <span className="proof-item"><I n="pin" s={16}/>Île-de-France + 3h</span>
+          </div>
+        </div>
+        <div style={{position:'relative'}} className="reveal d2">
+          <div className="hero-card">
+            <div className="hc-top">
+              <span className="chip chip-gr" style={{fontSize:11}}><span className="dot"></span>Technicien disponible</span>
+              <div className="hc-map"><FranceMap/></div>
+            </div>
+            <div className="hc-tags">
+              {['Île-de-France','Normandie','Centre-Val de Loire','Hauts-de-France','Grand Est (partiel)'].map((t,i)=>(
+                <span key={i} className={"hc-t"+(i===0?' hi':'')}>{t}</span>
+              ))}
+            </div>
+            <div className="hc-bot">
+              <div>
+                <div className="hc-eta-label">Délai garanti</div>
+                <div className="hc-eta">24<sup>h</sup></div>
+              </div>
+              <a href="#contact" className="hc-cta">Demander une intervention</a>
+            </div>
+          </div>
+          <div className="hc-badge">
+            <div className="ico"><I n="pin" s={17}/></div>
+            <div>
+              <div className="num">26</div>
+              <div className="lbl">dpts en intervention directe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   LOGOS
+════════════════════════════ */
+const LOGOS=['VINCI Énergies','Bouygues Immobilier','Engie','Île-de-France Mobilités','Nexity','Schneider Electric','Total Energies','EDF','Renault Group','Crédit Agricole'];
+const Logos = () => (
+  <section className="logos-sec">
+    <p className="logos-label">Ils nous font confiance</p>
+    <div style={{overflow:'hidden'}}>
+      <div className="mq">{[...LOGOS,...LOGOS].map((l,i)=><span key={i} className="mq-item">{l}</span>)}</div>
+    </div>
+  </section>
+);
+
+/* ════════════════════════════
+   HOW IT WORKS
+════════════════════════════ */
+const Steps = () => {
+  useReveal();
+  return (
+    <section className="sec sec-alt" id="processus">
+      <div className="shell">
+        <div className="reveal" style={{maxWidth:580,marginBottom:48}}>
+          <span className="sec-tag">Comment ça marche</span>
+          <h2>Panne résolue en 4 étapes.</h2>
+          <p className="lead">Un seul numéro, un technicien certifié dispatché en temps réel. 38% des pannes résolues à distance, sans déplacement.</p>
+        </div>
+        <div className="steps">
+          {[
+            {ic:'phone',t:'Appelez ou écrivez',d:'Hotline 24/7 ou formulaire. Diagnostic en 5 minutes.',hi:false},
+            {ic:'bolt', t:'Diagnostic immédiat',d:'Un expert analyse votre borne à distance. Souvent résolu en 15 min.',hi:true},
+            {ic:'pin',  t:'Technicien dépêché',d:'Pièce compatible en stock. Intervention sous 24h garantie.',hi:false},
+            {ic:'check',t:'Recharge restaurée',d:'Test complet + rapport d\'intervention. Garantie 24 mois.',hi:false},
+          ].map((s,i)=>(
+            <div key={i} className={"step"+(s.hi?' hi':'')+' reveal'} style={{transitionDelay:`${i*.08}s`}}>
+              <div className="step-ico"><I n={s.ic} s={20}/></div>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   SERVICES
+════════════════════════════ */
+const SVCS = [
+  {id:'dep',lbl:'Dépannage',tag:'24h',
+   t:'Panne ? On est là.',
+   d:"Technicien Qualifelec à votre porte sous 24h. Compatible toutes marques : Schneider, Hager, Wallbox, Legrand, EVBox.",
+   fs:["Hotline 7j/7 — weekends et fériés","Pièces remplacées sans supplément","Garantie 24 mois sur pièces","Borne de prêt si réparation longue"],
+   img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&auto=format&fit=crop&q=80",
+   stat:{n:'24h',l:'délai garanti, 7j/7'},alt:'Technicien répare borne'},
+  {id:'ins',lbl:'Installation IRVE',
+   t:'De 0 à 22 kW, clé en main.',
+   d:"Étude gratuite, dossier ADVENIR, raccordement Enedis, pose certifiée. Jusqu'à 1 660€ d'aide déduits automatiquement.",
+   fs:["Devis ferme sous 48h","Aide ADVENIR jusqu'à 1 660€","OCPP 1.6 / 2.0 inclus","Pilotage dynamique de charge"],
+   img:"https://images.unsplash.com/photo-1609592806596-b8ef7e6b73b7?w=700&auto=format&fit=crop&q=80",
+   stat:{n:'1 660€',l:"d'aide ADVENIR max"},alt:'Installation borne électrique'},
+  {id:'mai',lbl:'Maintenance',tag:'SLA',
+   t:'Zéro surprise. SLA garanti.',
+   d:"Contrats annuels avec visites préventives, firmware, tests IEC 61851 et supervision 24/7. Disponibilité 99,7%.",
+   fs:["Jusqu'à 4 visites/an incluses","Alertes proactives en temps réel","SLA 4h sur sites prioritaires","Reporting trimestriel dédié"],
+   img:"https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&auto=format&fit=crop&q=80",
+   stat:{n:'99,7%',l:'disponibilité garantie'},alt:'Supervision tableau de bord'},
+];
+
+const Services = () => {
+  const [tab,setTab] = useState(0);
+  const svc = SVCS[tab];
+  useReveal();
+  return (
+    <section className="sec" id="services">
+      <div className="shell">
+        <div className="reveal" style={{maxWidth:560,marginBottom:0}}>
+          <span className="sec-tag">Nos services</span>
+          <h2>Une équipe, tout le cycle de vie.</h2>
+        </div>
+        <div className="tabs-row" style={{marginTop:28}}>
+          {SVCS.map((s,i)=>(
+            <button key={s.id} className={"tab-btn"+(tab===i?' on':'')} onClick={()=>setTab(i)}>
+              {s.lbl}{s.tag&&<span className="tab-pill">{s.tag}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="svc-grid">
+          <div className="svc-copy reveal">
+            <h3>{svc.t}</h3>
+            <p>{svc.d}</p>
+            <ul className="feat-list">
+              {svc.fs.map((f,i)=><li key={i}><span className="chk"><I n="check" s={12} w={3}/></span>{f}</li>)}
+            </ul>
+            <div className="svc-actions">
+              <a href="#contact" className="btn btn-blue">Demander un devis <I n="arr" s={16}/></a>
+              <a href="tel:0805038038" className="btn btn-out"><I n="phone" s={16}/>Appeler</a>
+            </div>
+          </div>
+          <div className="svc-img reveal d2">
+            <img src={svc.img} alt={svc.alt} loading="lazy"/>
+            <div className="svc-stat">
+              <div className="n">{svc.stat.n}</div>
+              <div className="l">{svc.stat.l}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   STATS
+════════════════════════════ */
+const Stats = () => {
+  useReveal();
+  return (
+    <section className="stats-bar">
+      <div className="shell">
+        <div className="stats-grid">
+          {[
+            {v:24,s:'h',l:"Délai d'intervention garanti"},
+            {v:5200,s:'+',l:"Bornes installées en 2025"},
+            {v:99.7,s:'%',l:"Disponibilité parc supervisé"},
+            {v:4.9,s:'/5',l:"Satisfaction client (Trustpilot)"},
+          ].map((s,i)=>(
+            <div key={i} className="reveal" style={{transitionDelay:`${i*.1}s`}}>
+              <div className="stat-n"><Counter val={s.v} suf={s.s}/></div>
+              <div className="stat-l">{s.l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   PRICING
+════════════════════════════ */
+const PLANS = [
+  {n:'Essentiel',bl:"Pour la borne de maison.",p:9.90,
+   fs:["Hotline 8h–22h, 7j/7","Diagnostic à distance illimité","1 intervention/an incluse","Pièces à 50%"],cta:'Commencer'},
+  {n:'Assistance',bl:"La tranquillité totale.",p:19.90,badge:'Le plus choisi',feat:true,
+   fs:["Hotline 24/7 — fériés inclus","Interventions illimitées","Pièces à 100%","Borne de prêt incluse","Garantie 24h contractuelle"],cta:'Souscrire maintenant'},
+  {n:'Pro & Flotte',bl:"Multi-bornes, SLA dédié.",p:79,suf:'/borne',
+   fs:["Tout l'Assistance","Supervision OCPP 24/7","SLA 4h prioritaire","Account manager nommé"],cta:'Demander un devis'},
+];
+const Pricing = () => {
+  const [ann,setAnn] = useState(false);
+  useReveal();
+  return (
+    <section className="sec sec-alt" id="tarifs">
+      <div className="shell">
+        <div className="reveal" style={{textAlign:'center',maxWidth:560,margin:'0 auto 48px'}}>
+          <span className="sec-tag">Tarifs</span>
+          <h2>Simple, sans engagement.</h2>
+          <p className="lead" style={{margin:'12px auto 0'}}>Résiliable à tout moment. Aide ADVENIR déduite à l'installation.</p>
+          <div style={{display:'flex',justifyContent:'center',marginTop:22}}>
+            <div style={{display:'inline-flex',padding:'4px',background:'var(--white)',border:'1.5px solid var(--line)',borderRadius:999}}>
+              <button className={"btn btn-sm"+((!ann)?' btn-blue':'')} style={!ann?{}:{color:'var(--muted)',height:32}} onClick={()=>setAnn(false)}>Mensuel</button>
+              <button className={"btn btn-sm"+((ann)?' btn-blue':'')} style={ann?{}:{color:'var(--muted)',height:32}} onClick={()=>setAnn(true)}>Annuel&nbsp;<span style={{fontSize:10,fontWeight:700,background:'var(--green-s)',color:'var(--green)',padding:'1px 6px',borderRadius:999}}>-2 mois</span></button>
+            </div>
+          </div>
+        </div>
+        <div className="plans">
+          {PLANS.map(p=>{
+            const m=ann?+(p.p*10/12).toFixed(2):p.p;
+            return(
+              <div key={p.n} className={"plan reveal"+(p.feat?' feat':'')}>
+                {p.badge&&<div className="plan-badge">{p.badge}</div>}
+                <div className="plan-name">{p.n}</div>
+                <p className="plan-blurb">{p.bl}</p>
+                <div className="plan-price">
+                  <span className="plan-amt">{String(m).replace('.',',').replace(/(\d)(?=(\d{3})+(?!\d))/g,'$1 ')}€</span>
+                  <span className="plan-per">{p.suf||''}/mois</span>
+                </div>
+                <div className="plan-strike">{ann?`au lieu de ${p.p.toFixed(2).replace('.',',')}€`:' '}</div>
+                <ul className="plan-feats">
+                  {p.fs.map((f,i)=><li key={i}><I n="check" s={15} w={3}/>{f}</li>)}
+                </ul>
+                <button className={"btn plan-cta "+(p.feat?'btn-or':'btn-blue')}>{p.cta} <I n="arr" s={15}/></button>
+              </div>
+            );
+          })}
+        </div>
+        <p style={{textAlign:'center',marginTop:24,fontSize:12,color:'var(--muted)'}}>Tous prix TTC, TVA 20%. Aide ADVENIR jusqu'à 1 660€ déduite à l'installation.</p>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   TESTIMONIALS
+════════════════════════════ */
+const Testis = () => {
+  useReveal();
+  return (
+    <section className="sec" id="avis">
+      <div className="shell">
+        <div className="reveal" style={{maxWidth:540,marginBottom:44}}>
+          <span className="sec-tag">Témoignages</span>
+          <h2>12 000+ clients nous font confiance.</h2>
+        </div>
+        <div className="testi">
+          {[
+            {q:"Borne HS un dimanche soir. SOS BORNE là en 1h, pièce remplacée, recharge restaurée avant lundi. Exactement ce qu'on attendait.",n:"Claire Lefèvre",r:"Tesla Model 3 — Lyon",img:"https://i.pravatar.cc/80?img=5",feat:true},
+            {q:"47 bornes sur 12 sites, supervisées en marque blanche. La facturation salariés est enfin automatisée.",n:"Antoine Tournier",r:"DSI — Groupe Métallia",img:"https://i.pravatar.cc/80?img=8"},
+            {q:"28 places en copropriété en 4 mois. Dossier ADVENIR géré de A à Z. Zéro réclamation.",n:"Sophie Marchetti",r:"Présidente CS — Paris 15",img:"https://i.pravatar.cc/80?img=9"},
+          ].map((t,i)=>(
+            <div key={i} className={"tcard reveal"+(t.feat?' feat':'')} style={{transitionDelay:`${i*.1}s`}}>
+              <div className="stars">★★★★★</div>
+              <blockquote>"{t.q}"</blockquote>
+              <div className="t-who">
+                <img src={t.img} alt={t.n} className="t-av" loading="lazy"/>
+                <div><div className="t-name">{t.n}</div><div className="t-role">{t.r}</div></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   FAQ
+════════════════════════════ */
+const FAQ = () => {
+  const [open,setOpen] = useState(0);
+  useReveal();
+  const faqs=[
+    {q:"Combien de temps pour qu'un technicien arrive ?",a:"Intervention garantie sous 24h ouvrées sur nos 26 départements. Hors zone, sur devis avec partenaires certifiés."},
+    {q:"Compatibles avec ma marque de borne ?",a:"Oui. Nos techniciens sont formés sur Schneider, Hager, Legrand, Wallbox, Circontrol, EVBox, ABB et +30 autres marques."},
+    {q:"L'aide ADVENIR est-elle automatique ?",a:"Oui, nous instruisons le dossier pour vous. Jusqu'à 1 660€ déduits directement de votre facture d'installation."},
+    {q:"Puis-je résilier à tout moment ?",a:"Absolument. Sans engagement, résiliation en 2 clics depuis votre espace client, effective fin de mois."},
+    {q:"Que se passe-t-il si la pièce n'est pas en stock ?",a:"Avec le plan Assistance, nous installons une borne de prêt 7,4 kW le temps de la réparation — sans surcoût."},
+  ];
+  return (
+    <section className="sec sec-alt" id="faq">
+      <div className="shell">
+        <div className="faq-wrap">
+          <div className="faq-side reveal">
+            <span className="sec-tag">FAQ</span>
+            <h2>Les réponses aux vraies questions.</h2>
+            <p>Vous n'avez pas trouvé ? Notre équipe répond en 2 minutes par chat.</p>
+            <button className="btn btn-blue" style={{marginTop:24}} onClick={()=>window.dispatchEvent(new CustomEvent('open-chat'))}>
+              <I n="msg" s={16}/>Démarrer un chat
+            </button>
+          </div>
+          <div className="faq-list reveal d2">
+            {faqs.map((f,i)=>(
+              <div key={i} className={"faq-item"+(open===i?' open':'')}>
+                <button className="faq-q" onClick={()=>setOpen(open===i?-1:i)}>
+                  {f.q}<span className="faq-plus"><I n="plus" s={13} w={2.5}/></span>
+                </button>
+                <div className="faq-a">{f.a}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   CTA BAND
+════════════════════════════ */
+const CTABand = () => {
+  const [email,setEmail] = useState('');
+  const [sent,setSent] = useState(false);
+  useReveal();
+  return (
+    <section className="cta-band">
+      <div className="shell">
+        <div className="cta-inner">
+          <div className="reveal">
+            <h2>Ne tombez plus jamais en rade.</h2>
+            <p>12 000+ conducteurs protégés. Activation en 2 minutes, sans engagement.</p>
+            <div className="cta-items">
+              <span className="cta-item"><I n="check" s={15}/>30 jours satisfait ou remboursé</span>
+              <span className="cta-item"><I n="check" s={15}/>Résiliable à tout moment</span>
+            </div>
+          </div>
+          <div className="reveal d2">
+            {sent
+              ? <div className="cta-success"><I n="check" s={20} w={3}/>Super ! Un conseiller vous rappelle sous 1h.</div>
+              : <form className="cta-form" onSubmit={e=>{e.preventDefault();if(email)setSent(true);}}>
+                  <input type="email" placeholder="Votre email" value={email} onChange={e=>setEmail(e.target.value)} required aria-label="Email"/>
+                  <button className="btn btn-or" type="submit">Je m'abonne <I n="arr" s={16}/></button>
+                </form>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   CONTACT
+════════════════════════════ */
+const Contact = () => {
+  const [f,setF] = useState({nom:'',email:'',tel:'',sujet:'depannage',msg:''});
+  const [e,setE] = useState({});
+  const [sent,setSent] = useState(false);
+  const upd=(k,v)=>{setF(x=>({...x,[k]:v}));setE(x=>({...x,[k]:null}));};
+  const sub=ev=>{
+    ev.preventDefault();
+    const er={};
+    if(!f.nom.trim())er.nom="Requis";
+    if(!f.email.includes('@'))er.email="Email invalide";
+    if(!f.tel.trim())er.tel="Requis";
+    if(f.msg.trim().length<10)er.msg="Décrivez votre besoin";
+    if(Object.keys(er).length){setE(er);return;}
+    setSent(true);
+  };
+  useReveal();
+  return (
+    <section className="sec" id="contact">
+      <div className="shell">
+        <div className="reveal" style={{maxWidth:500,marginBottom:44}}>
+          <span className="sec-tag">Contact</span>
+          <h2>Panne, projet ou question ?</h2>
+          <p className="lead">Rappel sous 1h. Urgence : appelez directement.</p>
+        </div>
+        <div className="contact-grid">
+          <div className="cform reveal">
+            {sent ? (
+              <div className="fsuccess">
+                <div className="ico"><I n="check" s={34} w={2.5}/></div>
+                <h3>Message envoyé !</h3>
+                <p>Un conseiller vous rappelle dans l'heure.<br/>Urgence : <strong>0 805 038 038</strong></p>
+                <button className="btn btn-out" onClick={()=>{setSent(false);setF({nom:'',email:'',tel:'',sujet:'depannage',msg:''});}}>Nouvelle demande</button>
+              </div>
+            ) : (
+              <form onSubmit={sub}>
+                <h3>Formulaire de contact</h3>
+                <p className="cform-sub">Réponse sous 1h en horaires de bureau.</p>
+                <div className="frow">
+                  <div className={"field"+(e.nom?' err':'')}>
+                    <label htmlFor="cn">Nom *</label>
+                    <input id="cn" type="text" value={f.nom} onChange={ev=>upd('nom',ev.target.value)} placeholder="Jean Dupont"/>
+                    {e.nom&&<span className="errmsg">{e.nom}</span>}
+                  </div>
+                  <div className={"field"+(e.tel?' err':'')}>
+                    <label htmlFor="ct">Téléphone *</label>
+                    <input id="ct" type="tel" value={f.tel} onChange={ev=>upd('tel',ev.target.value)} placeholder="06 12 34 56 78"/>
+                    {e.tel&&<span className="errmsg">{e.tel}</span>}
+                  </div>
+                </div>
+                <div className={"field"+(e.email?' err':'')}>
+                  <label htmlFor="ce">Email *</label>
+                  <input id="ce" type="email" value={f.email} onChange={ev=>upd('email',ev.target.value)} placeholder="jean@email.fr"/>
+                  {e.email&&<span className="errmsg">{e.email}</span>}
+                </div>
+                <div className="field">
+                  <label htmlFor="cs">Demande</label>
+                  <select id="cs" value={f.sujet} onChange={ev=>upd('sujet',ev.target.value)}>
+                    <option value="depannage">Dépannage / panne</option>
+                    <option value="installation">Installation borne</option>
+                    <option value="maintenance">Contrat maintenance</option>
+                    <option value="supervision">Supervision parc</option>
+                    <option value="autre">Autre</option>
+                  </select>
+                </div>
+                <div className={"field"+(e.msg?' err':'')}>
+                  <label htmlFor="cm">Message *</label>
+                  <textarea id="cm" value={f.msg} onChange={ev=>upd('msg',ev.target.value)} placeholder="Décrivez votre situation…"/>
+                  {e.msg&&<span className="errmsg">{e.msg}</span>}
+                </div>
+                <div className="factions">
+                  <button className="btn btn-or" type="submit" style={{flex:1,justifyContent:'center'}}>Envoyer <I n="arr" s={16}/></button>
+                  <a href="tel:0805038038" className="btn btn-out"><I n="phone" s={16}/>Appeler</a>
+                </div>
+              </form>
+            )}
+          </div>
+          <aside className="contact-aside reveal d2">
+            {[
+              {cls:'ph',icon:'phone',lbl:'Hotline 24/7',val:'0 805 038 038',sub:'Gratuit · 7j/7',href:'tel:0805038038'},
+              {cls:'em',icon:'msg',lbl:'Email',val:'hello@sosborne.fr',sub:'Sous 2h en jours ouvrés',href:'mailto:hello@sosborne.fr'},
+              {cls:'wa',icon:'msg',lbl:'WhatsApp',val:'+33 7 00 00 00 00',sub:'Photo de votre borne bienvenue',href:'https://wa.me/33700000000'},
+              {cls:'ur',icon:'bolt',lbl:'Urgence',val:'Intervention sous 24h',sub:'IDF + régions à 3h',href:'tel:0805038038'},
+            ].map((c,i)=>(
+              <a key={i} href={c.href} className={`cc ${c.cls}`} target={c.cls==='wa'?'_blank':undefined} rel={c.cls==='wa'?'noopener':undefined}>
+                <div className="cc-ico"><I n={c.icon} s={19}/></div>
+                <div>
+                  <div className="cc-lbl">{c.lbl}</div>
+                  <div className="cc-val">{c.val}</div>
+                  <div className="cc-sub">{c.sub}</div>
+                </div>
+              </a>
+            ))}
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════
+   FOOTER
+════════════════════════════ */
+const Footer = () => (
+  <footer className="footer">
+    <div className="shell">
+      <div className="ft-grid">
+        <div className="ft-brand">
+          <div className="logo"><span className="mark"><I n="bolt" s={16}/></span>SOS BORNE</div>
+          <p>La référence française du dépannage IRVE. Techniciens Qualifelec certifiés, partenaire ADVENIR.</p>
+          <div className="socials">
+            {['ig','li','fb'].map(n=><a key={n} href="#" aria-label={n}><I n={n} s={15}/></a>)}
+          </div>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <ul>{[['Dépannage 24/7','#services'],['Installation IRVE','#services'],['Maintenance','#services'],['Supervision','#services']].map(([l,h])=><li key={l}><a href={h}>{l}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>Clients</h4>
+          <ul>{['Particuliers','PME & Bureaux','Copropriétés','Collectivités'].map(l=><li key={l}><a href="#">{l}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>Entreprise</h4>
+          <ul>{['À propos','Recrutement','Presse','Blog'].map(l=><li key={l}><a href="#">{l}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="tel:0805038038">0 805 038 038</a><span style={{color:'rgba(255,255,255,.3)',fontSize:11,display:'block'}}>gratuit, 24/7</span></li>
+            <li><a href="mailto:hello@sosborne.fr">hello@sosborne.fr</a></li>
+            <li style={{color:'rgba(255,255,255,.3)',lineHeight:1.6}}>120 rue La Fayette<br/>75010 Paris</li>
+          </ul>
+        </div>
+      </div>
+      <div className="ft-legal">
+        <span>© 2026 SOS BORNE SAS — SIRET 912 345 678 00012</span>
+        <div className="ft-links">
+          {['Mentions légales','CGV','Confidentialité'].map(l=><a key={l} href="#">{l}</a>)}
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+/* ════════════════════════════
+   CHAT
+════════════════════════════ */
+const Chat = () => {
+  const [open,setOpen] = useState(false);
+  const [msgs,setMsgs] = useState([{w:'bot',t:"Bonjour ! Je suis Léa. Panne, devis ou question ?"}]);
+  const [draft,setDraft] = useState('');
+  const bodyRef = useRef(null);
+  useEffect(()=>{
+    const h=()=>setOpen(true);
+    window.addEventListener('open-chat',h);
+    return()=>window.removeEventListener('open-chat',h);
+  },[]);
+  useEffect(()=>{ if(bodyRef.current) bodyRef.current.scrollTop=bodyRef.current.scrollHeight; },[msgs,open]);
+  const reply=q=>{
+    setMsgs(m=>[...m,{w:'me',t:q}]);
+    setTimeout(()=>{
+      const a=q.toLowerCase().includes('panne')?'Je prends en charge ! Votre code postal ?':
+              q.toLowerCase().includes('prix')||q.toLowerCase().includes('tarif')?'Le plan Assistance à 19,90€/mois est le plus choisi. Je vous prépare un devis ?':
+              q.toLowerCase().includes('install')?'Visite technique gratuite sous 48h. Vous êtes en maison ou copropriété ?':
+              'Je transmets à un expert — rappel sous 5 minutes.';
+      setMsgs(m=>[...m,{w:'bot',t:a}]);
+    },650);
+  };
+  const send=e=>{e.preventDefault();if(draft.trim()){reply(draft);setDraft('');}};
+  return (
+    <>
+      {!open&&<button className="chat-fab" onClick={()=>setOpen(true)} aria-label="Chat"><I n="msg" s={22}/><span className="chat-notif">1</span></button>}
+      {open&&(
+        <div className="cpanel">
+          <div className="cp-head">
+            <div className="cp-av">L</div>
+            <div><h4>Léa — SOS BORNE</h4><p className="cp-status">En ligne · 2 min</p></div>
+            <button className="cp-x" onClick={()=>setOpen(false)} aria-label="Fermer"><I n="x" s={15}/></button>
+          </div>
+          <div className="cp-body" ref={bodyRef}>
+            {msgs.map((m,i)=><div key={i} className={"cmsg "+m.w}>{m.t}</div>)}
+          </div>
+          <div className="cp-sugs">
+            <button className="cp-sug" onClick={()=>reply("J'ai une panne")}>Panne</button>
+            <button className="cp-sug" onClick={()=>reply("Vos tarifs ?")}>Tarifs</button>
+            <button className="cp-sug" onClick={()=>reply("Installer une borne")}>Installation</button>
+          </div>
+          <form className="cp-in" onSubmit={send}>
+            <input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Écrivez…" aria-label="Message"/>
+            <button className="cp-send" type="submit" aria-label="Envoyer"><I n="send" s={15}/></button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+};
+
+const WA = () => (
+  <a href="https://wa.me/33700000000" className="wa-fab" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+);
+
+/* ════════════════════════════
+   APP
+════════════════════════════ */
+const App = () => (
+  <>
+    <Nav/>
+    <Hero/>
+    <Logos/>
+    <Steps/>
+    <Services/>
+    <Stats/>
+    <Pricing/>
+    <Testis/>
+    <FAQ/>
+    <CTABand/>
+    <Contact/>
+    <Footer/>
+    <Chat/>
+    <WA/>
+  </>
+);
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
